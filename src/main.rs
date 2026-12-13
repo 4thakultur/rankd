@@ -41,6 +41,11 @@ fn load_dotenv() -> anyhow::Result<Option<PathBuf>> {
     match dotenvy::dotenv() {
         Ok(path) => Ok(Some(path)),
         Err(e) if e.not_found() => Ok(None),
+        // An unreadable directory on the search path (e.g. a container running under a
+        // different UID than the image's home directory) is not a broken `.env`: skip it.
+        Err(dotenvy::Error::Io(io)) if io.kind() == std::io::ErrorKind::PermissionDenied => {
+            Ok(None)
+        }
         Err(e) => Err(e).context("invalid .env file"),
     }
 }

@@ -32,6 +32,9 @@ ENV BIND_ADDR=0.0.0.0:8091 \
     DATA_DIR=/data \
     RUST_LOG=info
 VOLUME ["/data"]
+# The base image's home directory is private to UID 65532: start from a neutral directory
+# so `.env` lookup works whatever `user:` compose runs the container as.
+WORKDIR /
 EXPOSE 8091
 USER 65532:65532
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD ["/usr/local/bin/rankd", "healthcheck"]
