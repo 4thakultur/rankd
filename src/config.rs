@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use ipnet::IpNet;
 use url::Url;
 
-pub const DEFAULT_SOURCE_URL: &str = "https://github.com/rankd/rankd";
+pub const DEFAULT_SOURCE_URL: &str = "https://github.com/4thakultur/rankd";
 const MIN_SECRET_LEN: usize = 32;
 
 #[derive(Debug, thiserror::Error)]

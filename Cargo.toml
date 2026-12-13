@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 license = "AGPL-3.0-only"
 description = "Self-hosted movie and TV diary"
-repository = "https://github.com/rankd/rankd"
+repository = "https://github.com/4thakultur/rankd"
 rust-version = "1.85"
 
 [dependencies]

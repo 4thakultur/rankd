@@ -17,7 +17,7 @@ Rust (axum, askama, htmx, SQLite), shipped as a single binary.
 ## Quick start (Docker)
 
 ```bash
-git clone https://github.com/rankd/rankd && cd rankd
+git clone https://github.com/4thakultur/rankd && cd rankd
 cp .env.example .env
 # Fill in RANKD_SECRET_KEY (openssl rand -base64 48), TMDB_API_KEY, PUBLIC_URL
 mkdir data
