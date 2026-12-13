@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE user_media SET watched = 1, updated_at = ? WHERE user_id = ? AND media_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "a4f31e87b384b228a094f312cf8aaea5df50d8aa4b52062ffaab082e8f5a3b41"
+}

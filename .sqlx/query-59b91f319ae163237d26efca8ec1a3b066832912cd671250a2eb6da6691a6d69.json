@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE user_media SET liked = ?, updated_at = ? WHERE user_id = ? AND media_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "59b91f319ae163237d26efca8ec1a3b066832912cd671250a2eb6da6691a6d69"
+}

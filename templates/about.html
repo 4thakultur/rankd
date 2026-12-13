@@ -1,0 +1,17 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ "nav.about"|t }} · Rankd{% endblock %}
+{% block content %}
+<header class="page-header"><h1 class="large-title">{{ "nav.about"|t }}</h1></header>
+<section class="section card prose">
+  <p><strong>Rankd</strong> {{ version }} — {{ "about.tagline"|t }}</p>
+  <p>{{ "about.license"|t }} <a href="{{ ctx.source_url }}" target="_blank" rel="noopener noreferrer">{{ "nav.source"|t }} {% include "icons/external.html" %}</a></p>
+</section>
+<section class="section card prose">
+  <h2 class="section-title">{{ "about.data_sources"|t }}</h2>
+  <img class="tmdb-logo" src="/static/icons/tmdb.svg" alt="TMDB" width="120" height="16">
+  <p>{{ "about.tmdb_notice"|t }}</p>
+  {% if mdblist %}<p>{{ "about.mdblist_notice"|t }}</p>{% endif %}
+  <p class="muted small">{{ "about.privacy"|t }}</p>
+</section>
+{% endblock %}

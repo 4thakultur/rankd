@@ -1,0 +1,65 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ "title.rate"|t }} · {{ d.t.title }} · Rankd{% endblock %}
+{% block content %}
+<section class="log {% if d.sheet %}in-sheet{% endif %}">
+  {% include "partials/sheet_title.html" %}
+
+  {% if let Some(u) = d.upcoming %}
+  <div class="upcoming-note">
+    {% include "icons/clock.html" %}
+    <div>
+      <p class="upcoming-title">{{ u }}</p>
+      <p class="muted small">{{ "title.upcoming_hint"|t }}</p>
+    </div>
+  </div>
+  {% endif %}
+  <div class="rate-row{% if d.upcoming.is_some() %} like-only{% endif %}">
+    {% if d.upcoming.is_none() %}
+    <form class="rate-stars-form" hx-post="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}/rate" hx-target="#sheet-body" hx-swap="innerHTML" hx-trigger="change" method="post" action="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}/rate">
+      <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+      <input type="hidden" name="sheet" value="rate">
+      <div class="stars-input stars-lg" data-value="{{ d.rating }}">
+        <div class="stars-track" aria-hidden="true">
+          {% for _i in 0..5 %}{% include "icons/star.html" %}{% endfor %}
+          <div class="stars-fill">{% for _i in 0..5 %}{% include "icons/star.html" %}{% endfor %}</div>
+        </div>
+        <input class="stars-range" type="range" name="rating" min="0" max="10" step="1" value="{{ d.rating }}" aria-label="{{ "title.your_rating"|t }}" aria-valuetext="{% if d.rating == 0 %}{{ "title.not_rated"|t }}{% else %}{{ d.rating_label() }} / 5{% endif %}">
+      </div>
+      <noscript><button type="submit" class="btn btn-small">{{ "common.save"|t }}</button></noscript>
+    </form>
+    {% endif %}
+    <form hx-post="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}/like" hx-target="#sheet-body" hx-swap="innerHTML" method="post" action="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}/like">
+      <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+      <input type="hidden" name="sheet" value="rate">
+      <input type="hidden" name="on" value="{% if d.liked %}0{% else %}1{% endif %}">
+      <button type="submit" class="heart-btn {% if d.liked %}like-on{% endif %}" aria-pressed="{{ d.liked }}" aria-label="{{ "title.like"|t }}">
+        {% include "icons/heart.html" %}
+      </button>
+    </form>
+  </div>
+  <p class="rating-caption center">
+    {% if d.upcoming.is_some() %}{% if d.liked %}<span class="liked-text">{{ "title.liked"|t }}</span>{% else %}{{ "title.like"|t }}{% endif %}
+    {% else %}{% if d.rating == 0 %}{{ "title.rate_hint"|t }}{% else %}{{ d.rating_label() }} / 5{% endif %}{% if d.liked %} · <span class="liked-text">{{ "title.liked"|t }}</span>{% endif %}{% endif %}
+  </p>
+  {% if d.rating > 0 %}
+  {# Separate form: inside the stars form it would send `rating` twice (range + button). #}
+  <form class="center" hx-post="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}/rate" hx-target="#sheet-body" hx-swap="innerHTML" method="post" action="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}/rate">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <input type="hidden" name="sheet" value="rate">
+    <input type="hidden" name="rating" value="0">
+    <button type="submit" class="btn-link small">{{ "title.clear_rating"|t }}</button>
+  </form>
+  {% endif %}
+
+  <div class="sheet-actions">
+    {% if d.upcoming.is_none() %}
+    <a class="btn btn-secondary btn-block" href="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}/log" hx-get="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}/log" hx-target="#sheet-body" hx-swap="innerHTML" hx-push-url="false">
+      {% include "icons/book.html" %} {{ "title.log"|t }}
+    </a>
+    {% endif %}
+    <a class="btn btn-primary btn-block" href="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}" data-close-sheet>{{ "common.done"|t }}</a>
+  </div>
+  {% if let Some(a) = d.oob %}{{ a|safe }}{% endif %}
+</section>
+{% endblock %}

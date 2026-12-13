@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO lists (owner_id, name, description, ranked, collaborative, created_at, updated_at)\n         VALUES (?, ?, ?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 7
+    },
+    "nullable": []
+  },
+  "hash": "e823bb05e3d709e156b0ccf67680498c3d7bc3c337f56b152fd52287f2949d8d"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE list_items SET position = ? WHERE id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "b2de4d0fb3afc97a931d6775a9f9af4a26bab0ca8c5b21a4e4bf5fc7f647087e"
+}

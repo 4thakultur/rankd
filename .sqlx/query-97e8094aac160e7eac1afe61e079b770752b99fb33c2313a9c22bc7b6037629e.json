@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT m.tmdb_id AS \"tmdb_id!\" FROM user_media um JOIN media m ON m.id = um.media_id\n           WHERE um.user_id = ?1 AND m.media_type = ?2\n           UNION\n           SELECT m.tmdb_id FROM watchlist_items i\n           JOIN watchlists w ON w.id = i.watchlist_id JOIN media m ON m.id = i.media_id\n           WHERE w.user_id = ?1 AND m.media_type = ?2",
+  "describe": {
+    "columns": [
+      {
+        "name": "tmdb_id!",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "tmdb_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "97e8094aac160e7eac1afe61e079b770752b99fb33c2313a9c22bc7b6037629e"
+}

@@ -1,0 +1,71 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ "nav.settings"|t }} · Rankd{% endblock %}
+{% block content %}
+<header class="page-header"><h1 class="large-title">{{ "nav.settings"|t }}</h1></header>
+{% if saved %}<p class="alert alert-success" role="status">{{ "settings.saved"|t }}</p>{% endif %}
+
+<section class="section">
+  <h2 class="section-title">{{ "settings.profile"|t }}</h2>
+  <form method="post" action="/settings" class="card form-stack">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <label>{{ "auth.display_name"|t }}
+      <input name="display_name" value="{{ display_name }}" maxlength="64">
+    </label>
+    <label class="toggle"><input type="checkbox" name="profile_public" value="1" {% if profile_public %}checked{% endif %}><span class="toggle-ui"></span>{{ "settings.profile_public"|t }}</label>
+    <p class="hint">{{ "settings.profile_public_hint"|t }}</p>
+    <button class="btn btn-primary" type="submit">{{ "common.save"|t }}</button>
+  </form>
+</section>
+
+<section class="section">
+  <ul class="list-group card" role="list">
+    <li><a class="list-row link-row" href="/settings/security"><span>{% include "icons/shield.html" %} {{ "settings.security"|t }}</span>{% include "icons/chevron-right.html" %}</a></li>
+    <li><a class="list-row link-row" href="/lists"><span>{% include "icons/list.html" %} {{ "nav.lists"|t }}</span>{% include "icons/chevron-right.html" %}</a></li>
+    <li><a class="list-row link-row" href="/members"><span>{% include "icons/users.html" %} {{ "home.members"|t }}</span>{% include "icons/chevron-right.html" %}</a></li>
+    {% if ctx.is_admin() %}
+    <li><a class="list-row link-row" href="/admin"><span>{% include "icons/key.html" %} {{ "nav.admin"|t }}</span>{% include "icons/chevron-right.html" %}</a></li>
+    {% endif %}
+    <li><a class="list-row link-row" href="/about"><span>{% include "icons/info.html" %} {{ "nav.about"|t }}</span>{% include "icons/chevron-right.html" %}</a></li>
+  </ul>
+</section>
+
+{% if jellyfin_available || jellyfin_linked %}
+<section class="section">
+  <h2 class="section-title">Jellyfin</h2>
+  <div class="card form-stack">
+    {% if jellyfin_linked %}
+    <p>{{ "jellyfin.linked"|t }}</p>
+    <form method="post" action="/settings/jellyfin/unlink">
+      <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+      <button class="btn btn-secondary" type="submit">{{ "jellyfin.unlink"|t }}</button>
+    </form>
+    {% else %}
+    <p class="muted">{{ "jellyfin.link_hint"|t }}</p>
+    <form method="post" action="/login/quick-connect">
+      <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+      <button class="btn btn-secondary" type="submit">{{ "jellyfin.link"|t }}</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <h2 class="section-title">{{ "settings.export"|t }}</h2>
+  <div class="card form-stack">
+    <p class="muted small">{{ "settings.export_hint"|t }}</p>
+    <div class="row-buttons">
+      <a class="btn btn-secondary btn-small" href="/settings/export.json" hx-boost="false" download>{% include "icons/download.html" %} JSON</a>
+      <a class="btn btn-secondary btn-small" href="/settings/export.csv" hx-boost="false" download>{% include "icons/download.html" %} CSV</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <form method="post" action="/logout">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <button class="btn btn-danger btn-block" type="submit">{% include "icons/logout.html" %} {{ "auth.logout"|t }}</button>
+  </form>
+</section>
+{% endblock %}

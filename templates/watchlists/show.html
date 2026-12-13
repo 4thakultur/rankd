@@ -1,0 +1,43 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% import "watchlists/art.html" as wl %}
+{% block title %}{{ list.name }} · Rankd{% endblock %}
+{% block content %}
+<a class="back-link" href="/watchlists">‹ {{ "watchlists.title"|t }}</a>
+
+<header class="wl-hero">
+  {% call wl::art(covers, "lg", "w342") %}{% endcall %}
+  <h1 class="wl-hero-title">{{ list.name }}</h1>
+  <p class="wl-hero-sub">{{ list.item_count }} {% if list.item_count == 1 %}{{ "watchlists.title_one"|t }}{% else %}{{ "watchlists.titles"|t }}{% endif %}</p>
+  <div class="wl-hero-actions">
+    <a class="btn btn-tinted" href="/search">{% include "icons/plus.html" %} {{ "watchlists.add_titles"|t }}</a>
+    <a class="btn btn-tinted" href="/watchlists/{{ list.id }}/edit"
+       hx-get="/watchlists/{{ list.id }}/edit" hx-target="#sheet-body" hx-swap="innerHTML" hx-push-url="false">
+      {% include "icons/pencil.html" %} {{ "watchlists.edit_short"|t }}</a>
+  </div>
+</header>
+
+{% if list.item_count > 0 %}
+<nav class="segmented-nav small" aria-label="{{ "search.filter"|t }}">
+  <a href="/watchlists/{{ list.id }}" {% if kind.is_empty() %}aria-current="page"{% endif %}>{{ "common.all"|t }}</a>
+  <a href="/watchlists/{{ list.id }}?kind=movie" {% if kind == "movie" %}aria-current="page"{% endif %}>{{ "common.movies"|t }}</a>
+  <a href="/watchlists/{{ list.id }}?kind=tv" {% if kind == "tv" %}aria-current="page"{% endif %}>{{ "common.shows"|t }}</a>
+</nav>
+{% endif %}
+
+{% if items.is_empty() %}
+<p class="empty muted small">{{ "watchlists.empty"|t }}</p>
+{% else %}
+<ul class="poster-grid wl-items" role="list">
+  {% for i in items %}
+  <li>
+    <a class="poster-card" href="/title/{{ i.media_type }}/{{ i.tmdb_id }}">
+      <div class="poster">{% if let Some(pp) = i.poster_path %}<img class="poster-img" src="{{ pp|img("w342") }}" alt="" loading="lazy">{% else %}<div class="poster-empty">{{ i.title }}</div>{% endif %}</div>
+      <span class="poster-title">{{ i.title }}</span>
+      <span class="poster-sub">{% if let Some(y) = i.year %}{{ y }} · {% endif %}{% if i.media_type == "tv" %}{{ "common.show"|t }}{% else %}{{ "common.movie"|t }}{% endif %}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

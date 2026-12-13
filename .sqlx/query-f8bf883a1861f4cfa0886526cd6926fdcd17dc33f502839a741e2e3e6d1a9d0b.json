@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO media (media_type, tmdb_id, title, fetched_at) VALUES ('movie', 1, 'Heat', ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "f8bf883a1861f4cfa0886526cd6926fdcd17dc33f502839a741e2e3e6d1a9d0b"
+}

@@ -1,0 +1,165 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT d.id, d.watched_on, d.rating, d.liked AS \"liked: bool\", d.rewatch AS \"rewatch: bool\",\n                  d.review, d.spoiler AS \"spoiler: bool\",\n                  m.media_type, m.tmdb_id, m.title, m.year, m.poster_path,\n                  (SELECT GROUP_CONCAT(tag, ',') FROM diary_tags t WHERE t.entry_id = d.id) AS \"tags?: String\"\n           FROM diary_entries d JOIN media m ON m.id = d.media_id\n           WHERE d.user_id = ? AND (? IS NULL OR m.media_type = ?)\n           ORDER BY d.watched_on DESC, d.created_at DESC, d.id DESC\n           LIMIT ? OFFSET ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "diary_entries",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "watched_on",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "diary_entries",
+            "name": "watched_on"
+          }
+        }
+      },
+      {
+        "name": "rating",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "diary_entries",
+            "name": "rating"
+          }
+        }
+      },
+      {
+        "name": "liked: bool",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "diary_entries",
+            "name": "liked"
+          }
+        }
+      },
+      {
+        "name": "rewatch: bool",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "diary_entries",
+            "name": "rewatch"
+          }
+        }
+      },
+      {
+        "name": "review",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "diary_entries",
+            "name": "review"
+          }
+        }
+      },
+      {
+        "name": "spoiler: bool",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "diary_entries",
+            "name": "spoiler"
+          }
+        }
+      },
+      {
+        "name": "media_type",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "media_type"
+          }
+        }
+      },
+      {
+        "name": "tmdb_id",
+        "ordinal": 8,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "tmdb_id"
+          }
+        }
+      },
+      {
+        "name": "title",
+        "ordinal": 9,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "name": "year",
+        "ordinal": 10,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "year"
+          }
+        }
+      },
+      {
+        "name": "poster_path",
+        "ordinal": 11,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "poster_path"
+          }
+        }
+      },
+      {
+        "name": "tags?: String",
+        "ordinal": 12,
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "79cb8d4b54bad3aed4852e55c9823a5994068c1e124c386c9bf6640e89a54aac"
+}

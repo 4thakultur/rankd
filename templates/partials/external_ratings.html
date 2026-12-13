@@ -1,0 +1,28 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% match outcome %}
+{% when crate::ratings::Outcome::Disabled %}
+{% when crate::ratings::Outcome::Unavailable %}
+<p class="muted small">{{ "title.ratings_unavailable"|t }}</p>
+{% when crate::ratings::Outcome::Available with (r) %}
+{% if has_any() %}
+<ul class="ext-ratings" role="list">
+  {% if let Some(_v) = r.imdb %}
+  <li class="ext-rating">
+    {% if let Some(id) = imdb_id %}<a href="https://www.imdb.com/title/{{ id }}/" target="_blank" rel="noopener noreferrer">{% endif %}
+    <span class="ext-value">{{ imdb_label() }}</span>
+    <span class="ext-source">IMDb</span>
+    {% if imdb_id.is_some() %}</a>{% endif %}
+  </li>
+  {% endif %}
+  {% if let Some(v) = r.tomatometer %}
+  <li class="ext-rating"><span class="ext-value">{{ v }} %</span><span class="ext-source">Tomatometer</span></li>
+  {% endif %}
+  {% if let Some(v) = r.popcornmeter %}
+  <li class="ext-rating"><span class="ext-value">{{ v }} %</span><span class="ext-source">Popcornmeter</span></li>
+  {% endif %}
+</ul>
+<p class="muted tiny">{{ "title.ratings_source"|t }}</p>
+{% else %}
+<p class="muted small">{{ "title.ratings_none"|t }}</p>
+{% endif %}
+{% endmatch %}

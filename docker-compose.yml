@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+services:
+  rankd:
+    build: .
+    image: rankd:latest
+    container_name: rankd
+    restart: unless-stopped
+    env_file: .env
+    # Run as the owner of ./data (create it first: mkdir data). Defaults to 1000:1000.
+    user: "${RANKD_UID:-1000}:${RANKD_GID:-1000}"
+    # Published on the loopback interface only: put your reverse proxy (TLS) in front of it.
+    # Docker-published ports bypass host firewalls (ufw…), so never publish on 0.0.0.0.
+    # If the proxy runs on another machine, publish on that LAN address instead
+    # (e.g. "192.168.1.10:8091:8091"), or share a Docker network with it and drop `ports:`.
+    ports:
+      - "127.0.0.1:8091:8091"
+    volumes:
+      - ./data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/rankd", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

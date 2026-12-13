@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE user_media SET rating = ?, watched = CASE WHEN ? IS NULL THEN watched ELSE 1 END, updated_at = ?\n         WHERE user_id = ? AND media_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "ad104020c26dec6bac4b9ca46df7dfc10cf0314d571519f1ed180925e65fb9e4"
+}

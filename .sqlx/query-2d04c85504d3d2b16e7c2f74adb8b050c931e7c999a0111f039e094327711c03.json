@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT m.poster_path AS \"p!\" FROM watchlist_items i JOIN media m ON m.id = i.media_id\n               WHERE i.watchlist_id = ? AND m.poster_path IS NOT NULL\n               ORDER BY i.added_at DESC LIMIT ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "p!",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "poster_path"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "2d04c85504d3d2b16e7c2f74adb8b050c931e7c999a0111f039e094327711c03"
+}

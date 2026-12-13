@@ -1,0 +1,64 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT l.id AS \"id!: i64\", l.name,\n                  (SELECT COUNT(*) FROM list_items i WHERE i.list_id = l.id) AS \"item_count!: i64\",\n                  EXISTS (SELECT 1 FROM list_items i WHERE i.list_id = l.id AND i.media_id = ?2) AS \"contains!: bool\",\n                  (SELECT m.poster_path FROM list_items i JOIN media m ON m.id = i.media_id\n                     WHERE i.list_id = l.id AND m.poster_path IS NOT NULL\n                     ORDER BY i.position, i.id LIMIT 1) AS \"cover?: String\"\n           FROM lists l\n           WHERE l.owner_id = ?1\n              OR (l.collaborative = 1 AND l.id IN (SELECT list_id FROM list_editors WHERE user_id = ?1))\n           ORDER BY l.updated_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!: i64",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "lists",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "lists",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "item_count!: i64",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "contains!: bool",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "cover?: String",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "poster_path"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "9f961b1159e11c2135a6cf2b542847851c5f7e08ee30046e7e94502939f60d05"
+}

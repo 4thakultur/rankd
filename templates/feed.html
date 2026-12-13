@@ -1,0 +1,36 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ "home.title"|t }} · Rankd{% endblock %}
+{% block content %}
+<header class="page-header">
+  <h1 class="large-title">{{ "home.title"|t }}</h1>
+  <a href="/members" class="btn-icon glass-subtle" aria-label="{{ "home.members"|t }}">{% include "icons/users.html" %}</a>
+</header>
+
+{% if !watchlist.is_empty() %}
+<section class="section">
+  <div class="section-head">
+    <h2 class="section-title">{{ "home.watchlist"|t }}</h2>
+    <a href="/watchlists" class="small">{{ "common.see_all"|t }}</a>
+  </div>
+  <ul class="h-scroll posters-row" role="list">
+    {% for p in watchlist %}
+    <li>
+      <a class="poster-card" href="/title/{{ p.media_type }}/{{ p.tmdb_id }}">
+        <div class="poster">
+          {% if let Some(pp) = p.poster_path %}<img class="poster-img" src="{{ pp|img("w185") }}" alt="{{ p.title }}" loading="lazy">{% else %}<div class="poster-empty">{{ p.title }}</div>{% endif %}
+        </div>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="section">
+  <h2 class="section-title">{{ "home.activity"|t }}</h2>
+  <div id="feed">
+    {{ feed|safe }}
+  </div>
+</section>
+{% endblock %}

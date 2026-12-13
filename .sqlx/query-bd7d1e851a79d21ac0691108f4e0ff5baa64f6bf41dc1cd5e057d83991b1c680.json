@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO api_usage (provider, day, count) VALUES (?, ?, 0) ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "bd7d1e851a79d21ac0691108f4e0ff5baa64f6bf41dc1cd5e057d83991b1c680"
+}

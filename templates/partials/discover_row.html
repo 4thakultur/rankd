@@ -1,0 +1,53 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+<section class="section discover-row">
+  <div class="section-head">
+    <div class="section-head-text">
+      <h2 class="section-title">{{ title }}</h2>
+      {% if !subtitle.is_empty() %}<p class="section-sub">{{ subtitle }}</p>{% endif %}
+    </div>
+    {% if let Some(u) = see_all %}<a href="{{ u }}" class="see-all small">{{ "common.see_all"|t }}</a>{% endif %}
+  </div>
+  {% if error %}
+  <p class="muted small">{{ "discover.unavailable"|t }}</p>
+  {% else if !genres.is_empty() %}
+  <ul class="h-scroll genre-chips" role="list">
+    {% for g in genres %}<li><a class="genre-chip" href="/discover/{{ kind }}/genre-{{ g.id }}">{{ g.name }}</a></li>{% endfor %}
+  </ul>
+  {% else if hero %}
+  <ul class="h-scroll hero-row" role="list">
+    {% for r in items %}
+    <li>
+      <a class="hero-card" href="/title/{{ kind }}/{{ r.tmdb_id }}">
+        {% if let Some(b) = r.backdrop_path %}
+        <img class="poster-img" src="{{ b|img("w780") }}" alt="" {% if !loop.first %}loading="lazy"{% endif %} decoding="async">
+        {% else %}{% if let Some(p) = r.poster_path %}
+        <img class="poster-img" src="{{ p|img("w500") }}" alt="" {% if !loop.first %}loading="lazy"{% endif %} decoding="async">
+        {% endif %}{% endif %}
+        <span class="hero-card-scrim"></span>
+        <span class="hero-card-text">
+          <span class="hero-rank">{{ loop.index }}</span>
+          <span class="hero-card-meta">
+            <span class="hero-card-title">{{ r.title }}</span>
+            {% if let Some(y) = r.year %}<span class="hero-card-sub">{{ y }}</span>{% endif %}
+          </span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <ul class="h-scroll posters-row discover-posters" role="list">
+    {% for r in items %}
+    <li>
+      <a class="poster-card" href="/title/{{ kind }}/{{ r.tmdb_id }}">
+        <div class="poster">
+          {% if let Some(p) = r.poster_path %}<img class="poster-img" src="{{ p|img("w342") }}" alt="" loading="lazy" decoding="async">{% else %}<div class="poster-empty">{{ r.title }}</div>{% endif %}
+        </div>
+        <span class="poster-title">{{ r.title }}</span>
+        {% if let Some(y) = r.year %}<span class="poster-sub">{{ y }}</span>{% endif %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>

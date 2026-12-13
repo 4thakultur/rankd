@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO preauth_tokens (token_hash, user_id, expires_at) VALUES (?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "8b3e8a099564f2d4c63e6fa118b9d49609a60571cd39f0f0bac3440d1bc141d8"
+}

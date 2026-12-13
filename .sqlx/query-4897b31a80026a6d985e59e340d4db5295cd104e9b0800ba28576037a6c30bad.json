@@ -1,0 +1,134 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT d.id, u.username, u.display_name, d.watched_on, d.rating,\n                  d.liked AS \"liked: bool\", d.rewatch AS \"rewatch: bool\",\n                  d.review AS \"review!\", d.spoiler AS \"spoiler: bool\",\n                  a.version AS \"avatar_version?\"\n           FROM diary_entries d JOIN users u ON u.id = d.user_id\n           LEFT JOIN user_avatars a ON a.user_id = u.id\n           WHERE d.media_id = ? AND d.review IS NOT NULL AND d.review != ''\n             AND u.disabled = 0 AND (u.profile_public = 1 OR u.id = ?)\n           ORDER BY d.created_at DESC LIMIT 50",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "diary_entries",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "username",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "username"
+          }
+        }
+      },
+      {
+        "name": "display_name",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "name": "watched_on",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "diary_entries",
+            "name": "watched_on"
+          }
+        }
+      },
+      {
+        "name": "rating",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "diary_entries",
+            "name": "rating"
+          }
+        }
+      },
+      {
+        "name": "liked: bool",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "diary_entries",
+            "name": "liked"
+          }
+        }
+      },
+      {
+        "name": "rewatch: bool",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "diary_entries",
+            "name": "rewatch"
+          }
+        }
+      },
+      {
+        "name": "review!",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "diary_entries",
+            "name": "review"
+          }
+        }
+      },
+      {
+        "name": "spoiler: bool",
+        "ordinal": 8,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "diary_entries",
+            "name": "spoiler"
+          }
+        }
+      },
+      {
+        "name": "avatar_version?",
+        "ordinal": 9,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "user_avatars",
+            "name": "version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "4897b31a80026a6d985e59e340d4db5295cd104e9b0800ba28576037a6c30bad"
+}

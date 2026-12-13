@@ -1,0 +1,45 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT w.id AS \"id!\", w.name,\n                  (SELECT COUNT(*) FROM watchlist_items i WHERE i.watchlist_id = w.id) AS \"item_count!: i64\"\n           FROM watchlists w WHERE w.id = ? AND w.user_id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "watchlists",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "watchlists",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "item_count!: i64",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "56dc988b16a45930a2f579d45e3b11ec259571a7f1478bc0cb7d88ceb51d0d01"
+}

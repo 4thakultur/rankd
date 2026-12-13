@@ -1,0 +1,40 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% import "watchlists/art.html" as wl %}
+{% block title %}{{ "watchlists.title"|t }} · Rankd{% endblock %}
+{% block content %}
+<header class="page-header"><h1 class="large-title">{{ "watchlists.title"|t }}</h1></header>
+
+{% if cards.is_empty() %}
+<div class="empty wl-empty">
+  <span class="wl-art wl-art-md wl-art-empty" aria-hidden="true">{% include "icons/bookmark.html" %}</span>
+  <p class="strong">{{ "watchlists.none_title"|t }}</p>
+  <p class="muted small">{{ "watchlists.none"|t }}</p>
+  <a class="btn btn-primary" href="/watchlists/new"
+     hx-get="/watchlists/new" hx-target="#sheet-body" hx-swap="innerHTML" hx-push-url="false">
+    {% include "icons/plus.html" %} {{ "watchlists.new"|t }}</a>
+</div>
+{% else %}
+<ul class="wl-rows" role="list">
+  <li>
+    <a class="wl-row wl-row-new" href="/watchlists/new"
+       hx-get="/watchlists/new" hx-target="#sheet-body" hx-swap="innerHTML" hx-push-url="false">
+      <span class="wl-art wl-art-sm wl-art-new" aria-hidden="true">{% include "icons/plus.html" %}</span>
+      <span class="wl-row-text"><span class="wl-row-name">{{ "watchlists.new_row"|t }}</span></span>
+    </a>
+  </li>
+  {% for c in cards %}
+  <li>
+    <a class="wl-row" href="/watchlists/{{ c.list.id }}">
+      {% call wl::art(c.covers, "sm", "w185") %}{% endcall %}
+      <span class="wl-row-text">
+        <span class="wl-row-name">{{ c.list.name }}</span>
+        <span class="wl-row-sub">{{ c.list.item_count }} {% if c.list.item_count == 1 %}{{ "watchlists.title_one"|t }}{% else %}{{ "watchlists.titles"|t }}{% endif %}</span>
+      </span>
+      {% include "icons/chevron-right.html" %}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

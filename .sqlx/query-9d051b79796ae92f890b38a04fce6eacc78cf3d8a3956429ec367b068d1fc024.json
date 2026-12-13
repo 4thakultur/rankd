@@ -1,0 +1,129 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT l.id, l.owner_id, u.username AS owner_username, u.display_name AS owner_display_name,\n                  u.profile_public AS \"owner_public: bool\",\n                  l.name, l.description, l.ranked AS \"ranked: bool\", l.collaborative AS \"collaborative: bool\",\n                  (SELECT COUNT(*) FROM list_items i WHERE i.list_id = l.id) AS \"item_count!: i64\"\n           FROM lists l JOIN users u ON u.id = l.owner_id WHERE l.id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "lists",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "owner_id",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "lists",
+            "name": "owner_id"
+          }
+        }
+      },
+      {
+        "name": "owner_username",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "username"
+          }
+        }
+      },
+      {
+        "name": "owner_display_name",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "name": "owner_public: bool",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "profile_public"
+          }
+        }
+      },
+      {
+        "name": "name",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "lists",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "description",
+        "ordinal": 6,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "lists",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "name": "ranked: bool",
+        "ordinal": 7,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "lists",
+            "name": "ranked"
+          }
+        }
+      },
+      {
+        "name": "collaborative: bool",
+        "ordinal": 8,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "lists",
+            "name": "collaborative"
+          }
+        }
+      },
+      {
+        "name": "item_count!: i64",
+        "ordinal": 9,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "9d051b79796ae92f890b38a04fce6eacc78cf3d8a3956429ec367b068d1fc024"
+}

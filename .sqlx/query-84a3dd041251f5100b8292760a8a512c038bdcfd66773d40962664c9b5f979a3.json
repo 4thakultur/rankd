@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT i.watchlist_id AS \"id!\" FROM watchlist_items i JOIN watchlists w ON w.id = i.watchlist_id\n           WHERE w.user_id = ? AND i.media_id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "watchlist_items",
+            "name": "watchlist_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "84a3dd041251f5100b8292760a8a512c038bdcfd66773d40962664c9b5f979a3"
+}

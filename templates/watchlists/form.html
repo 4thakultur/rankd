@@ -1,0 +1,37 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{% if list.is_some() %}{{ "watchlists.edit"|t }}{% else %}{{ "watchlists.new"|t }}{% endif %} · Rankd{% endblock %}
+{% block content %}
+{# Apple Music "New Playlist" sheet: Cancel / title / Confirm, then artwork and a big name field. #}
+<section class="log wl-form {% if sheet %}in-sheet{% endif %}">
+  {% if let Some(l) = list %}
+  <header class="sheet-nav">
+    <a class="sheet-nav-btn" href="/watchlists/{{ l.id }}" data-close-sheet>{{ "common.cancel"|t }}</a>
+    <h2 class="sheet-nav-title">{{ "watchlists.edit"|t }}</h2>
+    <button class="sheet-nav-btn strong" type="submit" form="wl-form">{{ "common.save"|t }}</button>
+  </header>
+  <form id="wl-form" class="wl-form-body" method="post" action="/watchlists/{{ l.id }}/rename">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <span class="wl-art wl-art-md wl-art-empty" aria-hidden="true">{% include "icons/bookmark.html" %}</span>
+    <input class="wl-name-input" name="name" required maxlength="60" value="{{ l.name }}" autocomplete="off"
+           aria-label="{{ "watchlists.name"|t }}" placeholder="{{ "watchlists.name"|t }}">
+  </form>
+  <form class="wl-form-delete" method="post" action="/watchlists/{{ l.id }}/delete" data-confirm="{{ "watchlists.confirm_delete"|t }}">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <button class="sheet-row danger" type="submit">{% include "icons/trash.html" %}<span>{{ "watchlists.delete"|t }}</span></button>
+  </form>
+  {% else %}
+  <header class="sheet-nav">
+    <a class="sheet-nav-btn" href="/watchlists" data-close-sheet>{{ "common.cancel"|t }}</a>
+    <h2 class="sheet-nav-title">{{ "watchlists.new"|t }}</h2>
+    <button class="sheet-nav-btn strong" type="submit" form="wl-form">{{ "watchlists.create"|t }}</button>
+  </header>
+  <form id="wl-form" class="wl-form-body" method="post" action="/watchlists">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <span class="wl-art wl-art-md wl-art-empty" aria-hidden="true">{% include "icons/bookmark.html" %}</span>
+    <input class="wl-name-input" name="name" required maxlength="60" autocomplete="off" autofocus
+           aria-label="{{ "watchlists.name"|t }}" placeholder="{{ "watchlists.new_placeholder"|t }}">
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

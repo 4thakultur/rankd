@@ -1,0 +1,32 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ "setup.title"|t }} · Rankd{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="brand-mark" aria-hidden="true">R</div>
+  <h1 class="large-title">{{ "setup.title"|t }}</h1>
+  <p class="muted">{{ "setup.intro"|t }}</p>
+  {% if let Some(e) = error %}<p class="alert alert-error" role="alert">{{ e|t }}</p>{% endif %}
+  <form method="post" action="/setup" class="card form-stack">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <label>{{ "setup.token"|t }}
+      <input name="token" value="{{ token }}" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+    </label>
+    <p class="hint">{{ "setup.token_hint"|t }}</p>
+    <label>{{ "auth.username"|t }}
+      <input name="username" value="{{ username }}" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="32" pattern="[a-z0-9._\-]+">
+    </label>
+    <p class="hint">{{ "auth.username_hint"|t }}</p>
+    <label>{{ "auth.display_name"|t }}
+      <input name="display_name" autocomplete="name" maxlength="64">
+    </label>
+    <label>{{ "auth.password"|t }}
+      <input type="password" name="password" autocomplete="new-password" required minlength="10">
+    </label>
+    <label>{{ "auth.password_confirm"|t }}
+      <input type="password" name="password_confirm" autocomplete="new-password" required minlength="10">
+    </label>
+    <button class="btn btn-primary btn-block" type="submit">{{ "setup.submit"|t }}</button>
+  </form>
+</section>
+{% endblock %}

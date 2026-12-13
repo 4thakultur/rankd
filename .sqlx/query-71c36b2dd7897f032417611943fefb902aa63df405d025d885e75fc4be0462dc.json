@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO external_ratings (media_id, imdb, imdb_votes, tomatometer, popcornmeter, fetched_at)\n         VALUES (?, ?, ?, ?, ?, ?)\n         ON CONFLICT (media_id) DO UPDATE SET imdb = excluded.imdb, imdb_votes = excluded.imdb_votes,\n             tomatometer = excluded.tomatometer, popcornmeter = excluded.popcornmeter,\n             fetched_at = excluded.fetched_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": []
+  },
+  "hash": "71c36b2dd7897f032417611943fefb902aa63df405d025d885e75fc4be0462dc"
+}

@@ -1,0 +1,49 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT\n            (SELECT COUNT(*) FROM user_media um JOIN media m ON m.id = um.media_id\n               WHERE um.user_id = ?1 AND um.watched = 1 AND m.media_type = 'movie') AS \"movies!: i64\",\n            (SELECT COUNT(*) FROM user_media um JOIN media m ON m.id = um.media_id\n               WHERE um.user_id = ?1 AND um.watched = 1 AND m.media_type = 'tv') AS \"shows!: i64\",\n            (SELECT COUNT(*) FROM diary_entries WHERE user_id = ?1 AND watched_on >= ?2) AS \"this_year!: i64\",\n            (SELECT COUNT(*) FROM follows WHERE followee_id = ?1) AS \"followers!: i64\",\n            (SELECT COUNT(*) FROM follows WHERE follower_id = ?1) AS \"following!: i64\"",
+  "describe": {
+    "columns": [
+      {
+        "name": "movies!: i64",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "shows!: i64",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "this_year!: i64",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "followers!: i64",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": "Expression"
+      },
+      {
+        "name": "following!: i64",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2f047adb921d073b037e80adebba46aaada186fca54d281ae150a078c5ef34ec"
+}

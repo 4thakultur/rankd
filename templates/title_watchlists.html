@@ -1,0 +1,43 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ "watchlists.add_title"|t }} · {{ d.t.title }} · Rankd{% endblock %}
+{% block content %}
+<section class="log {% if d.sheet %}in-sheet{% endif %}">
+  {% include "partials/sheet_title.html" %}
+  <h2 class="section-title">{{ "watchlists.add_title"|t }}</h2>
+
+  {% if d.lists.is_empty() %}
+  <p class="muted small">{{ "watchlists.sheet_none"|t }}</p>
+  {% else %}
+  <ul class="list-group card" role="list">
+    {% for m in d.lists %}
+    <li>
+      <form hx-post="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}/watchlists/{{ m.list.id }}" hx-target="#sheet-body" hx-swap="innerHTML" method="post" action="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}/watchlists/{{ m.list.id }}">
+        <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+        <input type="hidden" name="on" value="{% if m.contains %}0{% else %}1{% endif %}">
+        <button type="submit" class="wl-pick" role="checkbox" aria-checked="{{ m.contains }}">
+          <span class="wl-cover wl-cover-sm" aria-hidden="true">{% include "icons/bookmark.html" %}</span>
+          <span class="wl-pick-text">
+            <span class="strong">{{ m.list.name }}</span>
+            <span class="muted tiny">{{ m.list.item_count }} {{ "watchlists.titles"|t }}</span>
+          </span>
+          <span class="wl-check {% if m.contains %}on{% endif %}" aria-hidden="true">{% include "icons/check.html" %}</span>
+        </button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <form class="inline-add" hx-post="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}/watchlists" hx-target="#sheet-body" hx-swap="innerHTML" method="post" action="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}/watchlists">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <input name="name" required maxlength="60" placeholder="{{ "watchlists.new_placeholder"|t }}" aria-label="{{ "watchlists.new"|t }}">
+    <button class="btn btn-secondary btn-small" type="submit">{% include "icons/plus.html" %} {{ "watchlists.create"|t }}</button>
+  </form>
+
+  <div class="sheet-actions">
+    <a class="btn btn-primary btn-block" href="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}" data-close-sheet>{{ "common.done"|t }}</a>
+  </div>
+  {% if let Some(a) = d.oob %}{{ a|safe }}{% endif %}
+</section>
+{% endblock %}

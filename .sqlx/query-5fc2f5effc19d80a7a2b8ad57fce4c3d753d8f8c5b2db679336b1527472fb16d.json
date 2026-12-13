@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO diary_tags (entry_id, tag) VALUES (?, ?) ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "5fc2f5effc19d80a7a2b8ad57fce4c3d753d8f8c5b2db679336b1527472fb16d"
+}

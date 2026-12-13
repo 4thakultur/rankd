@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE lists SET name = ?, description = ?, ranked = ?, collaborative = ?, updated_at = ? WHERE id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": []
+  },
+  "hash": "78f2b74de01f8033dd07d4d24a80d7b1d54cc00876b531da32f5f9d76b4da774"
+}

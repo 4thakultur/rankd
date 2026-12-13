@@ -1,0 +1,22 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+<div id="actions" class="actions"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <a class="main-action {% if state.rating.is_some() || state.liked %}on{% endif %}"
+     href="/title/{{ kind }}/{{ tmdb_id }}/rate"
+     hx-get="/title/{{ kind }}/{{ tmdb_id }}/rate" hx-target="#sheet-body" hx-swap="innerHTML" hx-push-url="false">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.56l-5.9 3.1 1.13-6.56L2.45 9.44l6.6-.96z"/></svg>
+    {% if state.rating.is_some() %}
+    <span class="main-action-label"><span class="sr-only">{{ "title.your_rating"|t }} : </span><span class="main-action-stars">{{ stars() }}</span></span>
+    {% else if upcoming %}
+    <span class="main-action-label">{% if state.liked %}{{ "title.liked"|t }}{% else %}{{ "title.like"|t }}{% endif %}</span>
+    {% else %}
+    <span class="main-action-label">{{ "title.rate"|t }}</span>
+    {% endif %}
+    {% if state.liked %}<span class="liked" aria-label="{{ "title.liked"|t }}">{% include "icons/heart.html" %}</span>{% endif %}
+  </a>
+  <a class="main-action {% if !in_watchlists.is_empty() %}on{% endif %}"
+     href="/title/{{ kind }}/{{ tmdb_id }}/watchlists"
+     hx-get="/title/{{ kind }}/{{ tmdb_id }}/watchlists" hx-target="#sheet-body" hx-swap="innerHTML" hx-push-url="false">
+    {% if in_watchlists.is_empty() %}{% include "icons/plus.html" %}{% else %}{% include "icons/bookmark.html" %}{% endif %}
+    <span class="main-action-label">{{ watchlist_label() }}</span>
+  </a>
+</div>

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO user_avatars (user_id, content_type, data, version, updated_at)\n         VALUES (?, ?, ?, ?, ?)\n         ON CONFLICT (user_id) DO UPDATE SET content_type = excluded.content_type,\n             data = excluded.data, version = excluded.version, updated_at = excluded.updated_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "6a086f236adedff4108d3809af5d44150e255e982617884e68eb0cb10b311026"
+}

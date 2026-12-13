@@ -1,0 +1,111 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ "settings.security"|t }} · Rankd{% endblock %}
+{% block content %}
+<header class="page-header"><h1 class="large-title">{{ "settings.security"|t }}</h1></header>
+{% if enforced %}<p class="alert alert-info" role="status">{{ "settings.enforced"|t }}</p>{% endif %}
+{% if setup %}<p class="alert alert-info" role="status">{{ "settings.setup_offer"|t }}</p>{% endif %}
+{% if let Some(n) = notice %}<p class="alert alert-success" role="status">{{ n|t }}</p>{% endif %}
+{% if let Some(e) = error %}<p class="alert alert-error" role="alert">{{ e|t }}</p>{% endif %}
+
+{% if !codes.is_empty() %}
+<section class="section">
+  <div class="card recovery">
+    <h2 class="section-title">{{ "settings.recovery_codes"|t }}</h2>
+    <p class="small">{{ "settings.recovery_codes_once"|t }}</p>
+    <ol class="codes">{% for c in codes %}<li><code>{{ c }}</code></li>{% endfor %}</ol>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <h2 class="section-title">{{ "settings.two_factor"|t }}</h2>
+  <div class="card form-stack">
+    {% if user.totp_enabled %}
+    <p><span class="pill pill-ok">{{ "settings.enabled"|t }}</span> {{ "settings.totp_on"|t }}</p>
+    <p class="muted small">{{ remaining_codes }} {{ "settings.codes_left"|t }}</p>
+    <details class="disclosure">
+      <summary>{{ "settings.regenerate_codes"|t }}</summary>
+      <form method="post" action="/settings/security/recovery" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+        <label>{{ "auth.code"|t }}<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
+        <button class="btn btn-secondary" type="submit">{{ "settings.regenerate_codes"|t }}</button>
+      </form>
+    </details>
+    <details class="disclosure">
+      <summary>{{ "settings.disable_totp"|t }}</summary>
+      <form method="post" action="/settings/security/totp/disable" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+        <label>{{ "auth.code"|t }}<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
+        {% if user.has_password %}<p class="hint">{{ "settings.or_password"|t }}</p>
+        <label>{{ "auth.password"|t }}<input type="password" name="password" autocomplete="current-password"></label>{% endif %}
+        <button class="btn btn-danger" type="submit">{{ "settings.disable_totp"|t }}</button>
+      </form>
+    </details>
+    {% else if let Some(en) = enroll %}
+    <p>{{ "settings.scan_qr"|t }}</p>
+    <div class="qr">{{ en.qr_svg|safe }}</div>
+    <p class="small">{{ "settings.manual_secret"|t }}</p>
+    <p><code class="secret">{{ en.secret }}</code></p>
+    <form method="post" action="/settings/security/totp/confirm" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+      <label>{{ "settings.first_code"|t }}<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required class="code-input"></label>
+      <button class="btn btn-primary" type="submit">{{ "settings.enable_totp"|t }}</button>
+    </form>
+    {% else %}
+    <p class="muted">{{ "settings.totp_off"|t }}</p>
+    <form method="post" action="/settings/security/totp/start">
+      <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+      <button class="btn btn-primary" type="submit">{{ "settings.setup_totp"|t }}</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">{{ "auth.password"|t }}</h2>
+  <form method="post" action="/settings/security/password" class="card form-stack">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <input type="text" name="username" value="{{ user.username }}" autocomplete="username" hidden>
+    {% if user.has_password %}
+    <label>{{ "settings.current_password"|t }}<input type="password" name="current" autocomplete="current-password" required></label>
+    {% else %}
+    <p class="hint">{{ "settings.set_password_hint"|t }}</p>
+    {% if user.totp_enabled %}
+    <label>{{ "auth.code"|t }}<input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" required></label>
+    {% else %}
+    <p class="hint">{{ "settings.set_password_fresh_hint"|t }}</p>
+    {% endif %}
+    {% endif %}
+    <label>{{ "settings.new_password"|t }}<input type="password" name="new" autocomplete="new-password" minlength="10" required></label>
+    <label>{{ "auth.password_confirm"|t }}<input type="password" name="confirm" autocomplete="new-password" minlength="10" required></label>
+    <button class="btn btn-secondary" type="submit">{{ "settings.change_password"|t }}</button>
+  </form>
+</section>
+
+<section class="section">
+  <h2 class="section-title">{{ "settings.sessions"|t }}</h2>
+  <ul class="list-group card" role="list">
+    {% for se in sessions %}
+    <li class="list-row">
+      <div class="list-row-main">
+        <span class="strong">{{ se.device }}</span>
+        {% if se.current %}<span class="pill pill-ok">{{ "settings.this_device"|t }}</span>{% endif %}
+      </div>
+      <p class="muted tiny">{{ se.ip }} · {{ se.last_seen }}</p>
+      <form method="post" action="/settings/security/sessions/revoke" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+        <input type="hidden" name="id" value="{{ se.id_hash }}">
+        <button class="btn-link danger small" type="submit">{{ "settings.revoke"|t }}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if sessions.len() > 1 %}
+  <form method="post" action="/settings/security/sessions/revoke-others">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <button class="btn btn-secondary btn-block" type="submit">{{ "settings.revoke_others"|t }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

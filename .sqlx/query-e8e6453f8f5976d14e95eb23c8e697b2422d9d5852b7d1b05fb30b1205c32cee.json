@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM watchlist_items WHERE media_id = ?\n           AND watchlist_id IN (SELECT id FROM watchlists WHERE user_id = ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "e8e6453f8f5976d14e95eb23c8e697b2422d9d5852b7d1b05fb30b1205c32cee"
+}

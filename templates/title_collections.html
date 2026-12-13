@@ -1,0 +1,43 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ "lists.add_to"|t }} · {{ d.t.title }} · Rankd{% endblock %}
+{% block content %}
+{# Same picker as the watchlist sheet, for collections (public, curated lists). #}
+<section class="log {% if d.sheet %}in-sheet{% endif %}">
+  {% include "partials/sheet_title.html" %}
+  <h2 class="section-title">{{ "lists.add_to"|t }}</h2>
+
+  {% if d.picks.is_empty() %}
+  <p class="muted small">{{ "lists.sheet_none"|t }}</p>
+  {% else %}
+  <ul class="list-group card" role="list">
+    {% for c in d.picks %}
+    <li>
+      <form hx-post="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}/collections/{{ c.id }}" hx-target="#sheet-body" hx-swap="innerHTML" method="post" action="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}/collections/{{ c.id }}">
+        <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+        <input type="hidden" name="on" value="{% if c.contains %}0{% else %}1{% endif %}">
+        <button type="submit" class="wl-pick" role="checkbox" aria-checked="{{ c.contains }}">
+          <span class="wl-cover wl-cover-sm" aria-hidden="true">{% if let Some(p) = c.cover %}<img src="{{ p|img("w92") }}" alt="">{% else %}{% include "icons/list.html" %}{% endif %}</span>
+          <span class="wl-pick-text">
+            <span class="strong">{{ c.name }}</span>
+            <span class="muted tiny">{{ c.item_count }} {{ "lists.items"|t }}</span>
+          </span>
+          <span class="wl-check {% if c.contains %}on{% endif %}" aria-hidden="true">{% include "icons/check.html" %}</span>
+        </button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <form class="inline-add" hx-post="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}/collections" hx-target="#sheet-body" hx-swap="innerHTML" method="post" action="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}/collections">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <input name="name" required maxlength="100" placeholder="{{ "lists.new_placeholder"|t }}" aria-label="{{ "lists.new"|t }}">
+    <button class="btn btn-secondary btn-small" type="submit">{% include "icons/plus.html" %} {{ "watchlists.create"|t }}</button>
+  </form>
+
+  <div class="sheet-actions">
+    <a class="btn btn-primary btn-block" href="/title/{{ d.t.kind }}/{{ d.t.tmdb_id }}" data-close-sheet>{{ "common.done"|t }}</a>
+  </div>
+</section>
+{% endblock %}

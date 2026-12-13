@@ -1,0 +1,43 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% import "watchlists/art.html" as wl %}
+{% block title %}{{ "nav.lists"|t }} · Rankd{% endblock %}
+{% block content %}
+<header class="page-header column">
+  <h1 class="large-title">{{ "nav.lists"|t }}</h1>
+  <p class="muted small">{{ "lists.intro"|t }}</p>
+</header>
+
+{% if cards.is_empty() %}
+<div class="empty wl-empty">
+  <span class="wl-art wl-art-md wl-art-empty" aria-hidden="true">{% include "icons/list.html" %}</span>
+  <p class="strong">{{ "lists.none_title"|t }}</p>
+  <p class="muted small">{{ "lists.none"|t }}</p>
+  <a class="btn btn-primary" href="/lists/new"
+     hx-get="/lists/new" hx-target="#sheet-body" hx-swap="innerHTML" hx-push-url="false">
+    {% include "icons/plus.html" %} {{ "lists.new"|t }}</a>
+</div>
+{% else %}
+<ul class="wl-rows" role="list">
+  <li>
+    <a class="wl-row wl-row-new" href="/lists/new"
+       hx-get="/lists/new" hx-target="#sheet-body" hx-swap="innerHTML" hx-push-url="false">
+      <span class="wl-art wl-art-sm wl-art-new" aria-hidden="true">{% include "icons/plus.html" %}</span>
+      <span class="wl-row-text"><span class="wl-row-name">{{ "lists.new_row"|t }}</span></span>
+    </a>
+  </li>
+  {% for c in cards %}
+  <li>
+    <a class="wl-row" href="/lists/{{ c.list.id }}">
+      {% call wl::art(c.covers, "sm", "w185", "list") %}{% endcall %}
+      <span class="wl-row-text">
+        <span class="wl-row-name">{{ c.list.name }}</span>
+        <span class="wl-row-sub">{% if c.list.owner_id != me %}{{ "lists.by"|t }} {{ c.list.owner_display_name }} · {% endif %}{{ c.list.item_count }} {{ "lists.items"|t }}{% if c.list.ranked %} · {{ "lists.ranked"|t }}{% endif %}{% if c.list.collaborative %} · {{ "lists.collaborative"|t }}{% endif %}</span>
+      </span>
+      {% include "icons/chevron-right.html" %}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

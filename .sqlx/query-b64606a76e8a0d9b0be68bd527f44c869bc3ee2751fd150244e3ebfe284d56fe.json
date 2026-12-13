@@ -1,0 +1,38 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT m.tmdb_id, m.title\n           FROM user_media um JOIN media m ON m.id = um.media_id\n           WHERE um.user_id = ? AND m.media_type = ? AND (um.liked = 1 OR um.rating >= 8)\n           ORDER BY um.updated_at DESC\n           LIMIT ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "tmdb_id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "tmdb_id"
+          }
+        }
+      },
+      {
+        "name": "title",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "title"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "b64606a76e8a0d9b0be68bd527f44c869bc3ee2751fd150244e3ebfe284d56fe"
+}

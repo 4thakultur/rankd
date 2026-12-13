@@ -1,0 +1,38 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT body, fetched_at FROM api_cache WHERE provider = ? AND cache_key = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "body",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "api_cache",
+            "name": "body"
+          }
+        }
+      },
+      {
+        "name": "fetched_at",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "api_cache",
+            "name": "fetched_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "3d433fee4153b8e1996a5ad129f37a92ae179b2b7def8f55996238924c52c281"
+}

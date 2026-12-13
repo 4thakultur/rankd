@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM list_editors WHERE list_id = ? AND user_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "aa79fbb8da3c254a4cc6e0ec090f64519820c59ad51fa1949595c714e53bb7bb"
+}

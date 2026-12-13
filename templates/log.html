@@ -1,0 +1,47 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ "diary.log_title"|t }} · {{ d.title }} · Rankd{% endblock %}
+{% block content %}
+<section class="log {% if d.sheet %}in-sheet{% endif %}" id="log-form">
+  <header class="log-head">
+    <div class="poster poster-sm">
+      {% if let Some(p) = d.poster_path %}<img class="poster-img" src="{{ p|img("w154") }}" alt="">{% endif %}
+    </div>
+    <div>
+      <p class="muted small">{{ "diary.log_title"|t }}</p>
+      <h1 class="title-heading small">{{ d.title }}{% if let Some(y) = d.year %} <span class="muted">({{ y }})</span>{% endif %}</h1>
+    </div>
+  </header>
+  <form method="post" action="/title/{{ d.kind }}/{{ d.tmdb_id }}/log" class="form-stack" hx-boost="true">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <label>{{ "diary.watched_on"|t }}
+      <input type="date" name="watched_on" value="{{ d.today }}" max="{{ d.today }}" required>
+    </label>
+    <div class="field">
+      <span class="field-label">{{ "diary.rating"|t }}</span>
+      <div class="stars-input stars-lg" data-value="{{ d.rating }}">
+        <div class="stars-track" aria-hidden="true">
+          {% for _i in 0..5 %}{% include "icons/star.html" %}{% endfor %}
+          <div class="stars-fill">{% for _i in 0..5 %}{% include "icons/star.html" %}{% endfor %}</div>
+        </div>
+        <input class="stars-range" type="range" name="rating" min="0" max="10" step="1" value="{{ d.rating }}" aria-label="{{ "diary.rating"|t }}">
+      </div>
+    </div>
+    <div class="toggles">
+      <label class="toggle"><input type="checkbox" name="liked" value="1" {% if d.liked %}checked{% endif %}><span class="toggle-ui"></span>{% include "icons/heart.html" %} {{ "title.like"|t }}</label>
+      <label class="toggle"><input type="checkbox" name="rewatch" value="1" {% if d.rewatch %}checked{% endif %}><span class="toggle-ui"></span>{% include "icons/repeat.html" %} {{ "diary.rewatch"|t }}</label>
+    </div>
+    <label>{{ "diary.review"|t }}
+      <textarea name="review" rows="5" maxlength="20000" placeholder="{{ "diary.review_placeholder"|t }}"></textarea>
+    </label>
+    <label class="toggle"><input type="checkbox" name="spoiler" value="1"><span class="toggle-ui"></span>{{ "diary.spoiler"|t }}</label>
+    <label>{{ "diary.tags"|t }}
+      <input name="tags" placeholder="{{ "diary.tags_placeholder"|t }}" autocapitalize="none">
+    </label>
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="/title/{{ d.kind }}/{{ d.tmdb_id }}" data-close-sheet>{{ "common.cancel"|t }}</a>
+      <button type="submit" class="btn btn-primary">{{ "common.save"|t }}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

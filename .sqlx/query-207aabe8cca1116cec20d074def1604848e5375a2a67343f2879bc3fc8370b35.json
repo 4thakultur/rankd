@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO list_history (list_id, user_id, action, media_id, at) VALUES (?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "207aabe8cca1116cec20d074def1604848e5375a2a67343f2879bc3fc8370b35"
+}

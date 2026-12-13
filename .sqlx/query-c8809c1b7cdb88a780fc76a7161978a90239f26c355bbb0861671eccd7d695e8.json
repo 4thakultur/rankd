@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT h.at, h.action, u.display_name AS \"who?\", m.title AS \"title?\"\n           FROM list_history h LEFT JOIN users u ON u.id = h.user_id LEFT JOIN media m ON m.id = h.media_id\n           WHERE h.list_id = ? ORDER BY h.at DESC, h.id DESC LIMIT 30",
+  "describe": {
+    "columns": [
+      {
+        "name": "at",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "list_history",
+            "name": "at"
+          }
+        }
+      },
+      {
+        "name": "action",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "list_history",
+            "name": "action"
+          }
+        }
+      },
+      {
+        "name": "who?",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "name": "title?",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "title"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "c8809c1b7cdb88a780fc76a7161978a90239f26c355bbb0861671eccd7d695e8"
+}

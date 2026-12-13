@@ -1,0 +1,6 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+<nav class="profile-tabs" aria-label="{{ "profile.sections"|t }}">
+  <a href="/u/{{ p.username }}" aria-label="{{ "profile.overview"|t }}" {% if p.section == "overview" %}aria-current="page"{% endif %}>{% include "icons/grid.html" %}</a>
+  <a href="/u/{{ p.username }}/diary" aria-label="{{ "profile.diary"|t }}" {% if p.section == "diary" %}aria-current="page"{% endif %}>{% include "icons/book.html" %}</a>
+  <a href="/u/{{ p.username }}/likes" aria-label="{{ "profile.likes"|t }}" {% if p.section == "likes" %}aria-current="page"{% endif %}>{% include "icons/heart.html" %}</a>
+</nav>

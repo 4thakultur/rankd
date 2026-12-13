@@ -1,0 +1,69 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ p.name }} · Rankd{% endblock %}
+{% block content %}
+<article class="person-page">
+  <header class="person-hero">
+    <div class="avatar avatar-person">
+      {% if let Some(pp) = p.profile_path %}
+      <img src="{{ pp|img("h632") }}" alt="{{ "person.photo_of"|t }} {{ p.name }}" decoding="async">
+      {% else %}
+      {% include "icons/user.html" %}
+      {% endif %}
+    </div>
+    <h1 class="large-title">{{ p.name }}</h1>
+    {% for l in life %}<p class="meta">{{ l }}</p>{% endfor %}
+    {% if let Some(imdb) = p.imdb_id %}
+    <a class="pill external-pill" href="https://www.imdb.com/name/{{ imdb }}/" target="_blank" rel="noopener noreferrer">IMDb {% include "icons/external.html" %}</a>
+    {% endif %}
+  </header>
+
+  {% if !bio_excerpt.is_empty() %}
+  <section class="section bio">
+    <p class="overview">{{ bio_excerpt }}</p>
+    {% if let Some(rest) = bio_rest %}
+    <details class="bio-more">
+      <summary>{{ "person.read_more"|t }}</summary>
+      <p class="overview">{{ rest }}</p>
+    </details>
+    {% endif %}
+    {% if p.biography_is_fallback %}<p class="muted small">{{ "person.bio_in_english"|t }}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if movie_count > 0 && tv_count > 0 %}
+  <nav class="segmented-nav small" aria-label="{{ "search.filter"|t }}">
+    <a href="/person/{{ p.id }}?kind=movie" {% if kind == "movie" %}aria-current="page"{% endif %}>{{ "common.movies"|t }} · {{ movie_count }}</a>
+    <a href="/person/{{ p.id }}?kind=tv" {% if kind == "tv" %}aria-current="page"{% endif %}>{{ "common.shows"|t }} · {{ tv_count }}</a>
+  </nav>
+  {% endif %}
+
+  {% if !seen_label.is_empty() %}<p class="muted small seen-count">{% include "icons/eye.html" %} {{ seen_label }}</p>{% endif %}
+
+  {% if !known_for.is_empty() %}
+  <section class="section">
+    <h2 class="section-title">{{ "person.known_for"|t }}</h2>
+    <ul class="h-scroll posters-row" role="list">
+      {% for c in known_for %}
+      <li>{% include "partials/credit_card.html" %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% for g in groups %}
+  <section class="section">
+    <h2 class="section-title">{{ g.title_key|t }} <span class="muted count">{{ g.cards.len() }}</span></h2>
+    <ul class="poster-grid" role="list">
+      {% for c in g.cards %}
+      <li>{% include "partials/credit_card.html" %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% else %}
+  <p class="empty muted">{{ "person.no_credits"|t }}</p>
+  {% endfor %}
+
+  <p class="muted small tmdb-note">{{ "discover.tmdb_note"|t }}</p>
+</article>
+{% endblock %}

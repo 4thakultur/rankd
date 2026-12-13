@@ -1,0 +1,13 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ title }} · Rankd{% endblock %}
+{% block content %}
+<header class="page-header column">
+  <a href="/?kind={{ kind }}" class="back-link small">{{ "discover.back"|t }}</a>
+  <h1 class="large-title">{{ title }}</h1>
+  {% if !subtitle.is_empty() %}<p class="muted">{{ subtitle }}</p>{% endif %}
+</header>
+<ul class="poster-grid" role="list">
+  {{ items|safe }}
+</ul>
+{% endblock %}

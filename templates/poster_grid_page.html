@@ -1,0 +1,24 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ title_key|t }} · {{ p.display_name }} · Rankd{% endblock %}
+{% block content %}
+{% include "partials/profile_header.html" %}
+{% include "partials/profile_tabs.html" %}
+<nav class="segmented-nav small profile-filter" aria-label="{{ "search.filter"|t }}">
+  <a href="/u/{{ p.username }}/{{ section }}" {% if kind.is_empty() %}aria-current="page"{% endif %}>{{ "common.all"|t }}</a>
+  <a href="/u/{{ p.username }}/{{ section }}?kind=movie" {% if kind == "movie" %}aria-current="page"{% endif %}>{{ "common.movies"|t }}</a>
+  <a href="/u/{{ p.username }}/{{ section }}?kind=tv" {% if kind == "tv" %}aria-current="page"{% endif %}>{{ "common.shows"|t }}</a>
+</nav>
+{% if items.is_empty() %}
+<p class="empty muted">{{ empty_key|t }}</p>
+{% else %}
+<ul class="profile-grid" role="list">
+  {% for i in items %}
+  <li><a href="/title/{{ i.media_type }}/{{ i.tmdb_id }}" aria-label="{{ i.title }}">
+    {% if let Some(pp) = i.poster_path %}<img class="poster-img" src="{{ pp|img("w185") }}" alt="" loading="lazy">{% else %}<span class="poster-empty">{{ i.title }}</span>{% endif %}
+    {% if i.rating.is_some() %}<span class="grid-badge"><span class="stars-static">{{ i.stars() }}</span></span>{% endif %}
+  </a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

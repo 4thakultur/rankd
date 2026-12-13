@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT release_date, theatrical_date, digital_date, status FROM media WHERE id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "release_date",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "release_date"
+          }
+        }
+      },
+      {
+        "name": "theatrical_date",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "theatrical_date"
+          }
+        }
+      },
+      {
+        "name": "digital_date",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "digital_date"
+          }
+        }
+      },
+      {
+        "name": "status",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "status"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "b3aff6d0c9ce0c8a11b36fc470843121679aa63553d978109892bcc66e5e38e8"
+}

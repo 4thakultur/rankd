@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO diary_entries (user_id, media_id, watched_on, rating, liked, rewatch, review, spoiler, created_at, updated_at)\n         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 10
+    },
+    "nullable": []
+  },
+  "hash": "119159c5555ce65969cadc02726662d1646fe519b043c4e41221c7765ec0d352"
+}

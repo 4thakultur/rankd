@@ -1,0 +1,7 @@
+# sqlx configuration (compile-time query checking and sqlx-cli).
+#
+# The macros read their database from SQLX_DATABASE_URL instead of DATABASE_URL, so the
+# app's own DATABASE_URL in .env (loaded at runtime by dotenvy) never affects compilation.
+# Without SQLX_DATABASE_URL, builds use the committed .sqlx/ metadata.
+[common]
+database-url-var = "SQLX_DATABASE_URL"

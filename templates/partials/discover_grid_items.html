@@ -1,0 +1,25 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% if error %}
+<li class="grid-full"><p class="alert alert-error" role="alert">{{ "error.provider"|t }}</p></li>
+{% endif %}
+{% for r in items %}
+<li>
+  <a class="poster-card" href="/title/{{ r.media_type }}/{{ r.tmdb_id }}">
+    <div class="poster">
+      {% if let Some(p) = r.poster_path %}
+      <img class="poster-ph" src="{{ p|img("w92") }}" alt="" aria-hidden="true">
+      <img class="poster-img" src="{{ p|img("w342") }}" alt="" loading="lazy" decoding="async">
+      {% else %}
+      <div class="poster-empty">{{ r.title }}</div>
+      {% endif %}
+    </div>
+    <span class="poster-title">{{ r.title }}</span>
+    {% if let Some(y) = r.year %}<span class="poster-sub">{{ y }}</span>{% endif %}
+  </a>
+</li>
+{% endfor %}
+{% if let Some(n) = next %}
+<li class="grid-full load-more" hx-get="{{ n }}" hx-trigger="revealed" hx-swap="outerHTML">
+  <a href="{{ n }}" class="btn btn-secondary">{{ "common.load_more"|t }}</a>
+</li>
+{% endif %}

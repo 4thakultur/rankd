@@ -1,0 +1,60 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rankd">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"scrollIntoViewOnBoost":false,"historyCacheSize":0,"refreshOnHistoryMiss":true}'>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icons/icon.svg?v={{ ctx.v }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png?v={{ ctx.v }}">
+  <link rel="stylesheet" href="/static/css/app.css?v={{ ctx.v }}">
+  <script src="/static/js/htmx.min.js?v={{ ctx.v }}" defer></script>
+  <script src="/static/js/app.js?v={{ ctx.v }}" defer></script>
+  <title>{% block title %}Rankd{% endblock %}</title>
+</head>
+<body hx-boost="true">
+{# Per-page state lives on #app, not <body>: boosted navigation replaces the body's
+   content but never its attributes, so a token on <body> would go stale after login. #}
+<div id="app" hx-headers="{{ ctx.hx_headers() }}" class="{% if ctx.user.is_some() %}has-tabbar{% endif %}">
+  <a class="skip-link" href="#main">{{ "nav.skip"|t }}</a>
+  <main id="main" class="page">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if let Some(u) = ctx.user %}
+  <nav class="tabbar glass" aria-label="{{ "nav.label"|t }}">
+    <a href="/" class="tab {% if ctx.tab == "home" %}active{% endif %}" {% if ctx.tab == "home" %}aria-current="page"{% endif %}>
+      {% include "icons/home.html" %}<span>{{ "nav.home"|t }}</span>
+    </a>
+    <a href="/search" class="tab {% if ctx.tab == "search" %}active{% endif %}" {% if ctx.tab == "search" %}aria-current="page"{% endif %}>
+      {% include "icons/search.html" %}<span>{{ "nav.search"|t }}</span>
+    </a>
+    <a href="/watchlists" class="tab {% if ctx.tab == "watchlists" %}active{% endif %}" {% if ctx.tab == "watchlists" %}aria-current="page"{% endif %}>
+      {% include "icons/bookmark.html" %}<span>{{ "nav.watchlists"|t }}</span>
+    </a>
+    <a href="/u/{{ u.username }}" class="tab {% if ctx.tab == "profile" %}active{% endif %}" {% if ctx.tab == "profile" %}aria-current="page"{% endif %}>
+      {% if let Some(v) = u.avatar_version %}<img class="tab-avatar" src="/u/{{ u.username }}/avatar?v={{ v }}" alt="">{% else %}{% include "icons/user.html" %}{% endif %}<span>{{ "nav.profile"|t }}</span>
+    </a>
+  </nav>
+  {% endif %}
+
+  <dialog id="sheet" class="sheet glass" aria-modal="true">
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <div id="sheet-body"></div>
+  </dialog>
+
+  <footer class="site-footer">
+    <a href="/about">{{ "nav.about"|t }}</a> ·
+    <a href="{{ ctx.source_url }}" target="_blank" rel="noopener noreferrer">{{ "nav.source"|t }}</a>
+  </footer>
+</div>
+</body>
+</html>

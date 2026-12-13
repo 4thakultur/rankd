@@ -1,0 +1,65 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% if error %}
+<p class="alert alert-error" role="alert">{{ "error.provider"|t }}</p>
+{% else if results.titles.is_empty() && results.people.is_empty() && !q.is_empty() %}
+<p class="empty">{{ "search.no_results"|t }}</p>
+{% else if results.titles.is_empty() && results.people.is_empty() %}
+<p class="empty muted">{{ "search.hint"|t }}</p>
+{% else if kind == "person" %}
+<ul class="list-group card person-results" role="list">
+  {% for p in results.people %}
+  <li>
+    <a class="person-row" href="/person/{{ p.id }}">
+      <div class="avatar avatar-md">
+        {% if let Some(pp) = p.profile_path %}<img src="{{ pp|img("w185") }}" alt="" loading="lazy" decoding="async">{% else %}{% include "icons/user.html" %}{% endif %}
+      </div>
+      <div class="person-row-text">
+        <span class="person-row-name">{{ p.name }}</span>
+        {% let sub = crate::routes::media::person_subtitle(p) %}
+        {% if !sub.is_empty() %}<span class="person-row-sub">{{ sub }}</span>{% endif %}
+      </div>
+      {% include "icons/chevron-right.html" %}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+{% if !results.people.is_empty() %}
+<section class="section search-people">
+  <h2 class="section-title">{{ "search.people"|t }}</h2>
+  <ul class="h-scroll cast" role="list">
+    {% for p in results.people %}
+    <li>
+      <a class="cast-member" href="/person/{{ p.id }}">
+        <div class="avatar avatar-lg">
+          {% if let Some(pp) = p.profile_path %}<img src="{{ pp|img("w185") }}" alt="" loading="lazy" decoding="async">{% else %}{% include "icons/user.html" %}{% endif %}
+        </div>
+        <span class="cast-name">{{ p.name }}</span>
+        {% if let Some(k) = p.known_for.first() %}<span class="cast-role">{{ k }}</span>{% endif %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% if !results.titles.is_empty() %}<h2 class="section-title">{{ "search.titles"|t }}</h2>{% endif %}
+{% endif %}
+<ul class="poster-grid" role="list">
+  {% for r in results.titles %}
+  <li>
+    <a class="poster-card" href="/title/{{ r.media_type }}/{{ r.tmdb_id }}">
+      <div class="poster">
+        {% if let Some(p) = r.poster_path %}
+        <img class="poster-ph" src="{{ p|img("w92") }}" alt="" aria-hidden="true">
+        <img class="poster-img" src="{{ p|img("w342") }}" alt="" loading="lazy" decoding="async">
+        {% else %}
+        <div class="poster-empty">{{ r.title }}</div>
+        {% endif %}
+        <span class="badge">{% if r.media_type.as_str() == "tv" %}{{ "common.show"|t }}{% else %}{{ "common.movie"|t }}{% endif %}</span>
+      </div>
+      <span class="poster-title">{{ r.title }}</span>
+      {% if let Some(y) = r.year %}<span class="poster-sub">{{ y }}</span>{% endif %}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}

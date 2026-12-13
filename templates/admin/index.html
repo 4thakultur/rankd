@@ -1,0 +1,152 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ "nav.admin"|t }} · Rankd{% endblock %}
+{% block content %}
+<header class="page-header"><h1 class="large-title">{{ "nav.admin"|t }}</h1></header>
+{% if let Some(n) = notice %}<p class="alert alert-success" role="status">{{ n|t }}</p>{% endif %}
+{% if let Some(e) = error %}<p class="alert alert-error" role="alert">{{ e|t }}</p>{% endif %}
+
+<section class="section">
+  <h2 class="section-title">{{ "admin.users"|t }}</h2>
+  <ul class="list-group card" role="list">
+    {% for u in users %}
+    <li class="list-row">
+      <div class="list-row-main">
+        <span class="avatar">{% if let Some(v) = u.avatar_version %}<img src="/u/{{ u.username }}/avatar?v={{ v }}" alt="" loading="lazy">{% else %}{{ u.initial() }}{% endif %}</span>
+        <span><span class="strong">{{ u.display_name }}</span> <span class="muted small">@{{ u.username }}</span></span>
+        {% if u.role == "admin" %}<span class="pill">{{ "admin.role_admin"|t }}</span>{% endif %}
+        {% if u.totp_enabled %}<span class="pill pill-ok">2FA</span>{% endif %}
+        {% if u.jellyfin_linked %}<span class="pill">Jellyfin</span>{% endif %}
+        {% if !u.has_password %}<span class="pill">{{ "admin.no_password"|t }}</span>{% endif %}
+        {% if u.disabled %}<span class="pill pill-bad">{{ "admin.disabled"|t }}</span>{% endif %}
+      </div>
+      {% if u.id != me.id %}
+      <div class="row-buttons small">
+        <form method="post" action="/admin/users/{{ u.id }}/role">
+          <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+          {% if u.role == "admin" %}
+          <input type="hidden" name="role" value="user"><button class="btn-link small" type="submit">{{ "admin.make_user"|t }}</button>
+          {% else %}
+          <input type="hidden" name="role" value="admin"><button class="btn-link small" type="submit">{{ "admin.make_admin"|t }}</button>
+          {% endif %}
+        </form>
+        {% if u.totp_enabled %}
+        <form method="post" action="/admin/users/{{ u.id }}/reset-2fa" data-confirm="{{ "admin.confirm_reset_2fa"|t }}">
+          <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+          <button class="btn-link small" type="submit">{{ "admin.reset_2fa"|t }}</button>
+        </form>
+        {% endif %}
+        <form method="post" action="/admin/users/{{ u.id }}/disable">
+          <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+          <button class="btn-link danger small" type="submit">{% if u.disabled %}{{ "admin.enable"|t }}{% else %}{{ "admin.disable"|t }}{% endif %}</button>
+        </form>
+      </div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section">
+  <h2 class="section-title">{{ "admin.invitations"|t }}</h2>
+  <div class="card form-stack">
+    {% if let Some(url) = invite_url %}
+    <p class="alert alert-info small">{{ "admin.invite_once"|t }}</p>
+    <input class="copy-field" type="text" readonly value="{{ url }}" aria-label="{{ "admin.invitations"|t }}" data-select-on-focus>
+    {% endif %}
+    <form method="post" action="/admin/invitations" class="inline-add">
+      <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+      <select name="role" aria-label="{{ "admin.role"|t }}">
+        <option value="user">{{ "admin.role_user"|t }}</option>
+        <option value="admin">{{ "admin.role_admin"|t }}</option>
+      </select>
+      <button class="btn btn-primary btn-small" type="submit">{{ "admin.create_invite"|t }}</button>
+    </form>
+    {% if !invitations.is_empty() %}
+    <ul class="history" role="list">
+      {% for i in invitations %}
+      <li class="small">{{ crate::routes::admin::ts_label(i.created_at) }} · {{ i.role }} ·
+        {% if let Some(u) = i.used_by %}{{ "admin.invite_used"|t }} @{{ u }}{% else %}{{ "admin.invite_expires"|t }} {{ crate::routes::admin::ts_label(i.expires_at) }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">{{ "admin.settings"|t }}</h2>
+  <form method="post" action="/admin/settings" class="card form-stack">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <label class="toggle"><input type="checkbox" name="enforce_2fa" value="1" {% if settings.enforce_2fa %}checked{% endif %}><span class="toggle-ui"></span>{{ "admin.enforce_2fa"|t }}</label>
+    {% if jellyfin_configured %}
+    <h3 class="subsection">Jellyfin</h3>
+    <label class="toggle"><input type="checkbox" name="jellyfin_enabled" value="1" {% if settings.jellyfin_enabled %}checked{% endif %}><span class="toggle-ui"></span>{{ "admin.jellyfin_enabled"|t }}</label>
+    <label class="toggle"><input type="checkbox" name="jellyfin_auto_create" value="1" {% if settings.jellyfin_auto_create %}checked{% endif %}><span class="toggle-ui"></span>{{ "admin.jellyfin_auto_create"|t }}</label>
+    <label class="toggle"><input type="checkbox" name="jellyfin_admin_sync" value="1" {% if settings.jellyfin_admin_sync %}checked{% endif %}><span class="toggle-ui"></span>{{ "admin.jellyfin_admin_sync"|t }}</label>
+    <p class="hint">{{ "admin.jellyfin_admin_sync_hint"|t }}</p>
+    <label class="toggle"><input type="checkbox" name="jellyfin_admins_only" value="1" {% if settings.jellyfin_admins_only %}checked{% endif %}><span class="toggle-ui"></span>{{ "admin.jellyfin_admins_only"|t }}</label>
+    <label class="toggle"><input type="checkbox" name="jellyfin_password_login" value="1" {% if settings.jellyfin_password_login %}checked{% endif %}><span class="toggle-ui"></span>{{ "admin.jellyfin_password_login"|t }}</label>
+    <p class="hint">{{ "admin.jellyfin_password_hint"|t }}</p>
+    <label class="toggle"><input type="checkbox" name="jellyfin_avatar_sync" value="1" {% if settings.jellyfin_avatar_sync %}checked{% endif %}><span class="toggle-ui"></span>{{ "admin.jellyfin_avatar_sync"|t }}</label>
+    <label>{{ "admin.jellyfin_allowlist"|t }}<input name="jellyfin_allowlist" value="{{ allowlist }}" placeholder="id1, id2"></label>
+    {% else %}
+    <input type="hidden" name="jellyfin_enabled" value="1">
+    <input type="hidden" name="jellyfin_auto_create" value="1">
+    <input type="hidden" name="jellyfin_password_login" value="1">
+    <input type="hidden" name="jellyfin_avatar_sync" value="1">
+    <input type="hidden" name="jellyfin_admin_sync" value="1">
+    {% endif %}
+    <button class="btn btn-primary" type="submit">{{ "common.save"|t }}</button>
+  </form>
+</section>
+
+<section class="section">
+  <h2 class="section-title">{{ "admin.backups"|t }}</h2>
+  <div class="card form-stack">
+    <p class="muted small">{{ "admin.backup_dir"|t }} <code>{{ backup_dir }}</code></p>
+    <p class="alert alert-info small">{{ "admin.backup_secret_warning"|t }}</p>
+    <form method="post" action="/admin/backups">
+      <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+      <button class="btn btn-secondary" type="submit">{{ "admin.backup_now"|t }}</button>
+    </form>
+    {% if backups.is_empty() %}
+    <p class="muted small">{{ "admin.no_backups"|t }}</p>
+    {% else %}
+    <ul class="list-group" role="list">
+      {% for b in backups %}
+      <li class="list-row member-row">
+        <span class="small">{{ b.date }} {% if !b.label.is_empty() %}<span class="pill">{{ b.label }}</span>{% endif %} <span class="muted">{{ b.size }}</span></span>
+        <a class="btn-icon" href="/admin/backups/{{ b.name }}" hx-boost="false" download aria-label="{{ "admin.download"|t }}">{% include "icons/download.html" %}</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">{{ "admin.external"|t }}</h2>
+  <div class="card">
+    <p class="small">MDBList : {{ mdblist_used }} / {{ mdblist_limit }} {{ "admin.requests_today"|t }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">{{ "admin.audit"|t }}</h2>
+  <div class="card table-wrap">
+    <table class="audit">
+      <thead><tr><th>{{ "admin.when"|t }}</th><th>{{ "admin.event"|t }}</th><th>{{ "admin.user"|t }}</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for a in audit %}
+        <tr>
+          <td class="nowrap">{{ crate::routes::admin::ts_label(a.at) }}</td>
+          <td>{{ a.event }}{% if let Some(d) = a.detail %} <span class="muted">({{ d }})</span>{% endif %}</td>
+          <td>{{ a.username.as_deref().unwrap_or("—") }}{% if let Some(ac) = a.actor %}{% if a.username.as_deref() != Some(ac.as_str()) %} <span class="muted">← {{ ac }}</span>{% endif %}{% endif %}</td>
+          <td class="muted">{{ a.ip.as_deref().unwrap_or("") }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT imdb_id FROM media WHERE id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "imdb_id",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "imdb_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "aadef194fbc70656d0679b7301b9a174154c8b60f2e4ae5e6f8f4eb094fa80fe"
+}

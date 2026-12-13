@@ -1,0 +1,23 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ "jellyfin.quick_connect"|t }} · Rankd{% endblock %}
+{% block content %}
+<section class="auth">
+  <h1 class="large-title">{{ "jellyfin.quick_connect"|t }}</h1>
+  {% if let Some(r) = reason %}<p class="alert alert-info" role="status">{{ r|t }}</p>{% endif %}
+  {% if let Some(e) = error %}
+  <p class="alert alert-error" role="alert">{{ e|t }}</p>
+  {% if e == &"jellyfin.error.qc_disabled" %}<p class="hint">{{ "jellyfin.qc_disabled_admin"|t }}</p>{% endif %}
+  {% endif %}
+  {% if let Some(c) = code %}
+  <div class="card center">
+    <p>{{ "jellyfin.qc_instructions"|t }}</p>
+    <p class="qc-code" aria-label="{{ "jellyfin.qc_code"|t }}">{{ c }}</p>
+    <div id="qc-status" hx-get="/login/quick-connect/poll" hx-trigger="every 2500ms" hx-swap="innerHTML">
+      <p class="muted"><span class="spinner" aria-hidden="true"></span> {{ "jellyfin.qc_waiting"|t }}</p>
+    </div>
+  </div>
+  {% endif %}
+  <p class="center"><a href="{% if linking %}/settings{% else %}/login{% endif %}">{{ "common.cancel"|t }}</a></p>
+</section>
+{% endblock %}

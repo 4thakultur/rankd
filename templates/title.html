@@ -1,0 +1,182 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ d.title }} · Rankd{% endblock %}
+{% block content %}
+<article class="title-page">
+  <header class="hero">
+    {% if let Some(b) = d.backdrop_path %}
+    <img class="hero-backdrop" src="{{ b|img("w1280") }}" alt="" aria-hidden="true">
+    {% endif %}
+    <div class="hero-scrim"></div>
+    <div class="hero-content">
+      <div class="poster hero-poster">
+        {% if let Some(p) = d.poster_path %}
+        <img class="poster-ph" src="{{ p|img("w92") }}" alt="" aria-hidden="true">
+        <img class="poster-img" src="{{ p|img("w500") }}" alt="{{ "title.poster_of"|t }} {{ d.title }}" decoding="async">
+        {% else %}
+        <div class="poster-empty">{{ d.title }}</div>
+        {% endif %}
+      </div>
+      <div class="hero-text">
+        <h1 class="title-heading">{{ d.title }}</h1>
+        <p class="meta">
+          {% if let Some(y) = d.year %}{{ y }}{% endif %}
+          {% if !runtime_label().is_empty() %} · {{ runtime_label() }}{% endif %}
+          {% if kind == "tv" %}{% if let Some(n) = d.seasons %} · {{ n }} {{ "title.seasons"|t }}{% endif %}{% endif %}
+        </p>
+        {% if !d.directors.is_empty() %}
+        <p class="meta">{% if kind == "tv" %}{{ "title.created_by"|t }}{% else %}{{ "title.directed_by"|t }}{% endif %} {% for p in d.directors %}{% if !loop.first %}, {% endif %}{% if let Some(pid) = p.id %}<a class="person-link" href="/person/{{ pid }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}{% endfor %}</p>
+        {% endif %}
+        {% if !genres_label().is_empty() %}<p class="meta muted">{{ genres_label() }}</p>{% endif %}
+      </div>
+    </div>
+  </header>
+
+  {{ actions|safe }}
+
+  {% if requests_enabled %}
+  <section id="request" class="section request" hx-get="/title/{{ kind }}/{{ d.tmdb_id }}/request" hx-trigger="load" hx-swap="outerHTML">
+    <div class="request-card card">
+      <p class="muted small"><span class="spinner" aria-hidden="true"></span> {{ "request.loading"|t }}</p>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="section">
+    <div class="ratings-row">
+      <div class="instance-rating">
+        <h2 class="section-title">{{ "title.instance_rating"|t }}</h2>
+        {% if let Some(_a) = avg %}
+        <p class="big-rating"><span class="star-glyph" aria-hidden="true">★</span> {{ avg_label() }}</p>
+        <p class="muted small">{{ rating_count }} {{ "title.ratings_count"|t }}</p>
+        <div class="histogram" aria-hidden="true">
+          {% for (n, h) in histogram %}<span class="bar h{{ h }}" title="{{ n }}"></span>{% endfor %}
+        </div>
+        {% else %}
+        <p class="muted small">{{ "title.no_ratings"|t }}</p>
+        {% endif %}
+      </div>
+      {% if ratings_enabled %}
+      <div class="external" hx-get="/title/{{ kind }}/{{ d.tmdb_id }}/ratings" hx-trigger="load" hx-swap="innerHTML">
+        <p class="muted small"><span class="spinner" aria-hidden="true"></span> {{ "title.ratings_loading"|t }}</p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if d.tagline.is_some() || d.overview.is_some() %}
+  <section class="section">
+    {% if let Some(t) = d.tagline %}<p class="tagline">{{ t }}</p>{% endif %}
+    {% if let Some(o) = d.overview %}<p class="overview">{{ o }}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="section">
+    <dl class="facts card">
+      {% if kind == "tv" %}
+      <div><dt>{{ "title.status"|t }}</dt><dd>{{ status_key()|t }}</dd></div>
+      {% if d.next_episode_date.is_some() %}
+      <div><dt>{{ "title.next_episode"|t }}</dt><dd>{{ Self::date_label(d.next_episode_date) }}{% if let Some(l) = d.next_episode_label %} · {{ l }}{% endif %}</dd></div>
+      {% endif %}
+      {% else %}
+      {% if d.theatrical_date.is_some() %}
+      <div><dt>{{ "title.theatrical"|t }} ({{ region }})</dt><dd>{{ Self::date_label(d.theatrical_date) }}</dd></div>
+      {% endif %}
+      {% if d.digital_date.is_some() %}
+      <div><dt>{{ "title.digital"|t }} ({{ region }})</dt><dd>{{ Self::date_label(d.digital_date) }}</dd></div>
+      {% endif %}
+      {% endif %}
+      {% if d.release_date.is_some() %}
+      <div><dt>{% if kind == "tv" %}{{ "title.first_aired"|t }}{% else %}{{ "title.released"|t }}{% endif %}</dt><dd>{{ Self::date_label(d.release_date) }}</dd></div>
+      {% endif %}
+      {% if let Some(o) = d.original_title %}{% if o != &d.title %}
+      <div><dt>{{ "title.original_title"|t }}</dt><dd>{{ o }}</dd></div>
+      {% endif %}{% endif %}
+    </dl>
+  </section>
+
+  {% if !d.cast.is_empty() %}
+  <section class="section">
+    <h2 class="section-title">{{ "title.cast"|t }}</h2>
+    <ul class="h-scroll cast" role="list">
+      {% for c in d.cast %}
+      <li>
+        {% if let Some(pid) = c.id %}<a class="cast-member" href="/person/{{ pid }}">{% else %}<div class="cast-member">{% endif %}
+        <div class="avatar avatar-lg">
+          {% if let Some(p) = c.profile_path %}<img src="{{ p|img("w185") }}" alt="" loading="lazy">{% endif %}
+        </div>
+        <span class="cast-name">{{ c.name }}</span>
+        {% if let Some(ch) = c.character %}<span class="cast-role">{{ ch }}</span>{% endif %}
+        {% if c.id.is_some() %}</a>{% else %}</div>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if !entries.is_empty() %}
+  <section class="section">
+    <h2 class="section-title">{{ "title.your_diary"|t }}</h2>
+    <ul class="list-group card" role="list">
+      {% for e in entries %}
+      <li class="list-row">
+        <div class="list-row-main">
+          <span>{{ e.date_label() }}</span>
+          {% if e.rewatch %}<span class="pill">{% include "icons/repeat.html" %} {{ "diary.rewatch"|t }}</span>{% endif %}
+          <span class="stars-static">{{ e.stars() }}</span>
+          {% if e.liked %}<span class="liked" aria-label="{{ "title.liked"|t }}">{% include "icons/heart.html" %}</span>{% endif %}
+        </div>
+        {% if let Some(r) = e.review %}<p class="review-text">{{ r }}</p>{% endif %}
+        {% if !e.tag_list().is_empty() %}
+        <p class="tags">{% for t in e.tag_list() %}<span class="tag">#{{ t }}</span>{% endfor %}</p>
+        {% endif %}
+        <form method="post" action="/diary/{{ e.id }}/delete" class="inline-form" data-confirm="{{ "diary.confirm_delete"|t }}">
+          <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+          <input type="hidden" name="back" value="/title/{{ kind }}/{{ d.tmdb_id }}">
+          <button type="submit" class="btn-link danger small">{{ "common.delete"|t }}</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="section">
+    <h2 class="section-title">{{ "title.reviews"|t }}</h2>
+    {% if reviews.is_empty() %}
+    <p class="muted small">{{ "title.no_reviews"|t }}</p>
+    {% else %}
+    <ul class="reviews" role="list">
+      {% for r in reviews %}
+      <li class="review card">
+        <header class="review-head">
+          <a href="/u/{{ r.username }}" class="avatar" aria-label="{{ r.display_name }}">{% if let Some(v) = r.avatar_version %}<img src="/u/{{ r.username }}/avatar?v={{ v }}" alt="" loading="lazy">{% else %}{{ r.initial() }}{% endif %}</a>
+          <div>
+            <a href="/u/{{ r.username }}" class="review-author">{{ r.display_name }}</a>
+            <p class="muted tiny">{{ r.date_label() }}{% if r.rewatch %} · {{ "diary.rewatch"|t }}{% endif %}</p>
+          </div>
+          <span class="stars-static">{{ r.stars() }}</span>
+          {% if r.liked %}<span class="liked">{% include "icons/heart.html" %}</span>{% endif %}
+        </header>
+        {% if r.spoiler %}
+        <details class="spoiler"><summary>{{ "diary.spoiler_warning"|t }}</summary><p class="review-text">{{ r.review }}</p></details>
+        {% else %}
+        <p class="review-text">{{ r.review }}</p>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+
+  <section class="section">
+    <ul class="list-group card" role="list">
+      <li><a class="list-row link-row" href="/title/{{ kind }}/{{ d.tmdb_id }}/collections"
+             hx-get="/title/{{ kind }}/{{ d.tmdb_id }}/collections" hx-target="#sheet-body" hx-swap="innerHTML" hx-push-url="false">
+        <span>{% include "icons/list.html" %} {{ "lists.add_to"|t }}</span>{% include "icons/chevron-right.html" %}</a></li>
+    </ul>
+  </section>
+
+  <p class="attribution tiny muted">{{ "title.tmdb_notice"|t }}</p>
+</article>
+{% endblock %}

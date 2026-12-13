@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO activity (user_id, kind, media_id, entry_id, rating, at) VALUES (?, ?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": []
+  },
+  "hash": "17b7b6378eeec85fde270f16bbf4636c86fbd0921382fd97670e918d162c4ca6"
+}

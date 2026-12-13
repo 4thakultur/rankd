@@ -1,0 +1,24 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ "search.title"|t }} · Rankd{% endblock %}
+{% block content %}
+<header class="page-header">
+  <h1 class="large-title">{{ "search.title"|t }}</h1>
+</header>
+<form action="/search" method="get" class="search-form" role="search"
+      hx-get="/search" hx-target="#results" hx-trigger="input changed delay:350ms from:#q, change from:.segmented input, submit" hx-push-url="true" hx-swap="innerHTML">
+  <div class="search-field glass-subtle">
+    {% include "icons/search.html" %}
+    <input id="q" type="search" name="q" value="{{ q }}" placeholder="{{ "search.placeholder"|t }}" aria-label="{{ "search.placeholder"|t }}" autocomplete="off" enterkeyhint="search" autofocus>
+  </div>
+  <fieldset class="segmented" aria-label="{{ "search.filter"|t }}">
+    <label><input type="radio" name="kind" value="" {% if kind.is_empty() %}checked{% endif %}><span>{{ "common.all"|t }}</span></label>
+    <label><input type="radio" name="kind" value="movie" {% if kind == "movie" %}checked{% endif %}><span>{{ "common.movies"|t }}</span></label>
+    <label><input type="radio" name="kind" value="tv" {% if kind == "tv" %}checked{% endif %}><span>{{ "common.shows"|t }}</span></label>
+    <label><input type="radio" name="kind" value="person" {% if kind == "person" %}checked{% endif %}><span>{{ "search.people"|t }}</span></label>
+  </fieldset>
+</form>
+<div id="results" aria-live="polite">
+  {% include "partials/search_results.html" %}
+</div>
+{% endblock %}

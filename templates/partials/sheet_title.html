@@ -1,0 +1,9 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+<header class="log-head">
+  <div class="poster poster-sm">
+    {% if let Some(p) = d.t.poster_path %}<img class="poster-img" src="{{ p|img("w154") }}" alt="">{% endif %}
+  </div>
+  <div>
+    <h1 class="title-heading small">{{ d.t.title }}{% if let Some(y) = d.t.year %} <span class="muted">({{ y }})</span>{% endif %}</h1>
+  </div>
+</header>

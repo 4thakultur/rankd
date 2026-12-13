@@ -1,0 +1,74 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT imdb, imdb_votes, tomatometer, popcornmeter, fetched_at FROM external_ratings WHERE media_id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "imdb",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "external_ratings",
+            "name": "imdb"
+          }
+        }
+      },
+      {
+        "name": "imdb_votes",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "external_ratings",
+            "name": "imdb_votes"
+          }
+        }
+      },
+      {
+        "name": "tomatometer",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "external_ratings",
+            "name": "tomatometer"
+          }
+        }
+      },
+      {
+        "name": "popcornmeter",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "external_ratings",
+            "name": "popcornmeter"
+          }
+        }
+      },
+      {
+        "name": "fetched_at",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "external_ratings",
+            "name": "fetched_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "72d2b2ad3244530af2ae346cd1117bdd78b16e4c78087a65c40351b0de2b5f7d"
+}

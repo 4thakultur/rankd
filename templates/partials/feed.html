@@ -1,0 +1,43 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% if items.is_empty() %}
+<div class="empty card">
+  <p>{{ "home.empty"|t }}</p>
+  <p><a class="btn btn-primary" href="/search">{{ "home.empty_cta"|t }}</a></p>
+</div>
+{% else %}
+<ul class="feed" role="list">
+  {% for i in items %}
+  <li class="feed-item card">
+    {% if let Some(tid) = i.tmdb_id %}
+    <a class="poster poster-xs" href="/title/{{ i.media_type.as_deref().unwrap_or("movie") }}/{{ tid }}">
+      {% if let Some(p) = i.poster_path %}<img class="poster-img" src="{{ p|img("w154") }}" alt="" loading="lazy">{% endif %}
+    </a>
+    {% endif %}
+    <div class="feed-body">
+      <p class="feed-line">
+        <a href="/u/{{ i.username }}" class="strong">{{ i.display_name }}</a>
+        {{ i.verb_key()|t }}
+        {% if let Some(tid) = i.tmdb_id %}<a href="/title/{{ i.media_type.as_deref().unwrap_or("movie") }}/{{ tid }}" class="strong">{{ i.title.as_deref().unwrap_or("") }}</a>{% endif %}
+        {% if let Some(lid) = i.list_id %} → <a href="/lists/{{ lid }}">{{ i.list_name.as_deref().unwrap_or("") }}</a>{% endif %}
+      </p>
+      <p class="feed-meta">
+        {% if !i.stars().is_empty() %}<span class="stars-static">{{ i.stars() }}</span>{% endif %}
+        <span class="muted tiny">{{ i.ago() }}</span>
+      </p>
+      {% if let Some(r) = i.review %}
+      {% if i.spoiler == Some(true) %}
+      <details class="spoiler"><summary>{{ "diary.spoiler_warning"|t }}</summary><p class="review-text clamp">{{ r }}</p></details>
+      {% else %}
+      <p class="review-text clamp">{{ r }}</p>
+      {% endif %}
+      {% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% if let Some(n) = next %}
+<div hx-get="/feed?before={{ n }}" hx-trigger="revealed" hx-swap="outerHTML" class="load-more">
+  <a href="/feed?before={{ n }}" class="btn btn-secondary">{{ "common.load_more"|t }}</a>
+</div>
+{% endif %}
+{% endif %}

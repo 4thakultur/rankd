@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM list_items WHERE list_id = ? AND media_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "860f8047b5d2f1a4e022118a5173c809c1e0541d5b01879479a9a7babefe3661"
+}

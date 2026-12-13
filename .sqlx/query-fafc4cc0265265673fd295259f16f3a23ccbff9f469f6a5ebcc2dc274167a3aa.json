@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE api_usage SET count = count + 1 WHERE provider = ? AND day = ? AND count < ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "fafc4cc0265265673fd295259f16f3a23ccbff9f469f6a5ebcc2dc274167a3aa"
+}

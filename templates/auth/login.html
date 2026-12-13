@@ -1,0 +1,49 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ "auth.login"|t }} · Rankd{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="brand-mark" aria-hidden="true">R</div>
+  <h1 class="large-title">Rankd</h1>
+  {% if let Some(n) = notice %}<p class="alert alert-info" role="status">{{ n|t }}</p>{% endif %}
+  {% if let Some(e) = error %}<p class="alert alert-error" role="alert">{{ e }}</p>{% endif %}
+  <form method="post" action="/login" class="card form-stack">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <label>{{ "auth.username"|t }}
+      <input name="username" value="{{ username }}" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    </label>
+    <label>{{ "auth.password"|t }}
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <button class="btn btn-primary btn-block" type="submit">{{ "auth.login"|t }}</button>
+  </form>
+
+  {% if jellyfin %}
+  <div class="divider"><span>{{ "auth.or"|t }}</span></div>
+  <form method="post" action="/login/quick-connect" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <button class="btn btn-secondary btn-block" type="submit">{{ "jellyfin.quick_connect"|t }}</button>
+    <p class="hint center">{{ "jellyfin.quick_connect_hint"|t }}</p>
+  </form>
+  {% if jellyfin_password %}
+  <details class="card disclosure">
+    <summary>{{ "jellyfin.password_login"|t }}</summary>
+    <form method="post" action="/login/jellyfin" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+      <label>{{ "jellyfin.username"|t }}
+        <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <label>{{ "auth.password"|t }}
+        <input type="password" name="password" autocomplete="current-password">
+      </label>
+      <button class="btn btn-secondary btn-block" type="submit">{{ "auth.login"|t }}</button>
+    </form>
+  </details>
+  {% endif %}
+  {% endif %}
+
+  {% if allow_signup %}
+  <p class="center muted"><a href="/signup">{{ "auth.signup_link"|t }}</a></p>
+  {% endif %}
+</section>
+{% endblock %}

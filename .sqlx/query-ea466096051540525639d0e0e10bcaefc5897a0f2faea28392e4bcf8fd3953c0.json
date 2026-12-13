@@ -1,0 +1,50 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT rating, liked AS \"liked: bool\", watched AS \"watched: bool\"\n           FROM user_media WHERE user_id = ? AND media_id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "rating",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "user_media",
+            "name": "rating"
+          }
+        }
+      },
+      {
+        "name": "liked: bool",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "user_media",
+            "name": "liked"
+          }
+        }
+      },
+      {
+        "name": "watched: bool",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "user_media",
+            "name": "watched"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "ea466096051540525639d0e0e10bcaefc5897a0f2faea28392e4bcf8fd3953c0"
+}

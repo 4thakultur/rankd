@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO audit_log (at, event, user_id, actor_id, ip, detail) VALUES (?, ?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": []
+  },
+  "hash": "fc5b676785ef1b706b6fe925d99b7067e9e09a0c042a3d4dcfa8c2d201755e14"
+}

@@ -1,0 +1,17 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{# Square watchlist / collection artwork, like an Apple Music playlist: a 2×2 mosaic once the list
+   has four posters; before that, the latest posters stacked on a blur of the first. #}
+{% macro art(covers, size, img_w, icon = "bookmark") %}
+{% if covers.is_empty() %}
+<span class="wl-art wl-art-{{ size }} wl-art-empty" aria-hidden="true">{% if icon == "list" %}{% include "icons/list.html" %}{% else %}{% include "icons/bookmark.html" %}{% endif %}</span>
+{% else if covers.len() >= 4 %}
+<span class="wl-art wl-art-{{ size }} wl-art-mosaic" aria-hidden="true">
+  {%- for p in covers.iter() %}<img src="{{ p|img(img_w) }}" alt="" loading="lazy">{% endfor -%}
+</span>
+{% else %}
+<span class="wl-art wl-art-{{ size }} wl-art-stack n{{ covers.len() }}" aria-hidden="true">
+  {%- if let Some(first) = covers.first() %}<img class="wl-art-blur" src="{{ first|img("w92") }}" alt="" loading="lazy">{% endif -%}
+  {%- for p in covers.iter().rev() %}<img class="wl-art-poster" src="{{ p|img(img_w) }}" alt="" loading="lazy">{% endfor -%}
+</span>
+{% endif %}
+{% endmacro %}

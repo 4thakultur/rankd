@@ -1,0 +1,49 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{% if list.is_some() %}{{ "lists.edit"|t }}{% else %}{{ "lists.new"|t }}{% endif %} · Rankd{% endblock %}
+{% block content %}
+{# Same sheet as watchlists (Cancel / title / Confirm), plus the collection options. #}
+<section class="log wl-form {% if sheet %}in-sheet{% endif %}">
+  {% if let Some(l) = list %}
+  <header class="sheet-nav">
+    <a class="sheet-nav-btn" href="/lists/{{ l.id }}" data-close-sheet>{{ "common.cancel"|t }}</a>
+    <h2 class="sheet-nav-title">{{ "lists.edit"|t }}</h2>
+    <button class="sheet-nav-btn strong" type="submit" form="list-form">{{ "common.save"|t }}</button>
+  </header>
+  <form id="list-form" class="wl-form-body" method="post" action="/lists/{{ l.id }}/edit">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <span class="wl-art wl-art-md wl-art-empty" aria-hidden="true">{% include "icons/list.html" %}</span>
+    <input class="wl-name-input" name="name" required maxlength="100" value="{{ l.name }}" autocomplete="off"
+           aria-label="{{ "lists.name"|t }}" placeholder="{{ "lists.name"|t }}">
+    <textarea class="list-desc-input" name="description" rows="2" maxlength="2000"
+              aria-label="{{ "lists.description"|t }}" placeholder="{{ "lists.description_placeholder"|t }}">{{ l.description.as_deref().unwrap_or("") }}</textarea>
+    <div class="list-group card list-options">
+      <label class="toggle"><input type="checkbox" name="ranked" value="1" {% if l.ranked %}checked{% endif %}><span class="toggle-ui"></span><span>{{ "lists.ranked"|t }}<span class="hint">{{ "lists.ranked_hint"|t }}</span></span></label>
+      <label class="toggle"><input type="checkbox" name="collaborative" value="1" {% if l.collaborative %}checked{% endif %}><span class="toggle-ui"></span><span>{{ "lists.collaborative"|t }}<span class="hint">{{ "lists.collaborative_hint"|t }}</span></span></label>
+    </div>
+  </form>
+  <form class="wl-form-delete" method="post" action="/lists/{{ l.id }}/delete" data-confirm="{{ "lists.confirm_delete"|t }}">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <button class="sheet-row danger" type="submit">{% include "icons/trash.html" %}<span>{{ "lists.delete"|t }}</span></button>
+  </form>
+  {% else %}
+  <header class="sheet-nav">
+    <a class="sheet-nav-btn" href="/lists" data-close-sheet>{{ "common.cancel"|t }}</a>
+    <h2 class="sheet-nav-title">{{ "lists.new"|t }}</h2>
+    <button class="sheet-nav-btn strong" type="submit" form="list-form">{{ "watchlists.create"|t }}</button>
+  </header>
+  <form id="list-form" class="wl-form-body" method="post" action="/lists">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <span class="wl-art wl-art-md wl-art-empty" aria-hidden="true">{% include "icons/list.html" %}</span>
+    <input class="wl-name-input" name="name" required maxlength="100" autocomplete="off" autofocus
+           aria-label="{{ "lists.name"|t }}" placeholder="{{ "lists.new_placeholder"|t }}">
+    <textarea class="list-desc-input" name="description" rows="2" maxlength="2000"
+              aria-label="{{ "lists.description"|t }}" placeholder="{{ "lists.description_placeholder"|t }}"></textarea>
+    <div class="list-group card list-options">
+      <label class="toggle"><input type="checkbox" name="ranked" value="1"><span class="toggle-ui"></span><span>{{ "lists.ranked"|t }}<span class="hint">{{ "lists.ranked_hint"|t }}</span></span></label>
+      <label class="toggle"><input type="checkbox" name="collaborative" value="1"><span class="toggle-ui"></span><span>{{ "lists.collaborative"|t }}<span class="hint">{{ "lists.collaborative_hint"|t }}</span></span></label>
+    </div>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM watchlist_items WHERE watchlist_id = ? AND media_id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "debfd891d01a3f1a0b796565ab11f1d1d71f9fb346b6a8a13e1deda417c8eafb"
+}

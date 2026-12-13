@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO api_cache (provider, cache_key, body, fetched_at, expires_at) VALUES (?, ?, ?, ?, ?)\n             ON CONFLICT (provider, cache_key) DO UPDATE SET body = excluded.body,\n                 fetched_at = excluded.fetched_at, expires_at = excluded.expires_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "9db7074d23bb79b148c877169aced6dc93663f0c884273a2c3166de4b96f705f"
+}

@@ -1,0 +1,33 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT rating AS \"rating!: i64\", COUNT(*) AS \"n!: i64\" FROM user_media\n           WHERE media_id = ? AND rating IS NOT NULL GROUP BY rating",
+  "describe": {
+    "columns": [
+      {
+        "name": "rating!: i64",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "user_media",
+            "name": "rating"
+          }
+        }
+      },
+      {
+        "name": "n!: i64",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true,
+      false
+    ]
+  },
+  "hash": "967df1c34752338608284a61363242f412e86e4408910065eec4897aca35e1a2"
+}

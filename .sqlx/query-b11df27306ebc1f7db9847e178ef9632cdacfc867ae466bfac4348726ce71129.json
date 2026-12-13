@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO watchlist_items (watchlist_id, media_id, added_at) VALUES (?, ?, ?)\n             ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "b11df27306ebc1f7db9847e178ef9632cdacfc867ae466bfac4348726ce71129"
+}

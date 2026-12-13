@@ -1,0 +1,15 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+<a class="poster-card" href="/title/{{ c.media_type }}/{{ c.tmdb_id }}">
+  <div class="poster">
+    {% if c.seen %}<span class="seen-badge" aria-label="{{ "person.seen"|t }}">{% include "icons/check.html" %}</span>{% endif %}
+    {% if let Some(pp) = c.poster_path %}
+    <img class="poster-ph" src="{{ pp|img("w92") }}" alt="" aria-hidden="true">
+    <img class="poster-img" src="{{ pp|img("w342") }}" alt="" loading="lazy" decoding="async">
+    {% else %}
+    <div class="poster-empty">{{ c.title }}</div>
+    {% endif %}
+  </div>
+  <span class="poster-title">{{ c.title }}</span>
+  <span class="poster-sub">{% if let Some(y) = c.year %}{{ y }}{% else %}{{ "person.upcoming"|t }}{% endif %}{% if !c.stars.is_empty() %} <span class="stars-static">{{ c.stars }}</span>{% endif %}</span>
+  {% if !c.detail.is_empty() %}<span class="poster-sub credit-detail">{{ c.detail }}</span>{% endif %}
+</a>

@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO media (media_type, tmdb_id, title, original_title, year, overview, poster_path,\n                backdrop_path, runtime_minutes, genres, release_date, theatrical_date, digital_date, status,\n                next_episode_date, next_episode_label, imdb_id, directors, fetched_at)\n           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)\n           ON CONFLICT (media_type, tmdb_id) DO UPDATE SET\n                title = excluded.title, original_title = excluded.original_title, year = excluded.year,\n                overview = excluded.overview, poster_path = excluded.poster_path,\n                backdrop_path = excluded.backdrop_path, runtime_minutes = excluded.runtime_minutes,\n                genres = excluded.genres, release_date = excluded.release_date,\n                theatrical_date = excluded.theatrical_date, digital_date = excluded.digital_date,\n                status = excluded.status, next_episode_date = excluded.next_episode_date,\n                next_episode_label = excluded.next_episode_label, imdb_id = excluded.imdb_id,\n                directors = excluded.directors, fetched_at = excluded.fetched_at\n           RETURNING id AS \"id!\"",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 19
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "afda16ffda8c28326119e23733219020eaa74762928dd888ac6c1db2c9e4559e"
+}

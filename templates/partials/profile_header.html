@@ -1,0 +1,42 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{# Instagram-style profile header: handle bar, avatar beside the counters, name, one action, icon tabs. #}
+<header class="profile-header">
+  <div class="profile-bar">
+    <h1 class="profile-handle">{{ p.username }}</h1>
+    {% if p.is_me %}
+    <a href="/settings" class="btn-icon" aria-label="{{ "nav.settings"|t }}">{% include "icons/settings.html" %}</a>
+    {% endif %}
+  </div>
+
+  <div class="profile-top">
+    <div class="avatar avatar-xl">{% if let Some(v) = p.avatar_version %}<img src="/u/{{ p.username }}/avatar?v={{ v }}" alt="">{% else %}{{ p.initial() }}{% endif %}</div>
+    <ul class="stats" role="list">
+      <li><strong>{{ p.stats.movies }}</strong><span>{{ "common.movies"|t }}</span></li>
+      <li><strong>{{ p.stats.shows }}</strong><span>{{ "common.shows"|t }}</span></li>
+      <li><strong>{{ p.stats.followers }}</strong><span>{{ "profile.followers"|t }}</span></li>
+    </ul>
+  </div>
+
+  <div class="profile-bio">
+    <p class="profile-name">{{ p.display_name }}</p>
+    <p class="muted tiny">{{ p.stats.this_year }} {{ "profile.watched_in"|t }} {{ p.year }} · {{ p.stats.following }} {{ "profile.following"|t }}</p>
+  </div>
+
+  {% if p.is_me %}
+  <div class="profile-actions">
+    <a href="/settings" class="btn btn-secondary btn-small">{{ "profile.edit"|t }}</a>
+    <a href="/lists" class="btn btn-secondary btn-small">{% include "icons/list.html" %} {{ "nav.lists"|t }}</a>
+  </div>
+  {% else %}
+  <form class="profile-actions" method="post" action="/u/{{ p.username }}/follow">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    {% if p.following %}
+    <input type="hidden" name="on" value="0">
+    <button class="btn btn-secondary btn-small" type="submit">{{ "profile.unfollow"|t }}</button>
+    {% else %}
+    <input type="hidden" name="on" value="1">
+    <button class="btn btn-primary btn-small" type="submit">{{ "profile.follow"|t }}</button>
+    {% endif %}
+  </form>
+  {% endif %}
+</header>

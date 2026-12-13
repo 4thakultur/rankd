@@ -1,0 +1,20 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+<section id="request" class="section request" aria-live="polite">
+  <div class="request-card card">
+    <span class="request-icon {{ tone }}" aria-hidden="true">{% if tone == "ok" %}{% include "icons/check.html" %}{% else if tone == "wait" %}{% include "icons/clock.html" %}{% else %}{% include "icons/download.html" %}{% endif %}</span>
+    <div class="request-text">
+      <span class="strong">{{ status_key|t }}</span>
+      <span class="muted tiny">{{ "request.via"|t }}</span>
+    </div>
+    {% if let Some(a) = action_key %}
+    <form method="post" action="/title/{{ kind }}/{{ tmdb_id }}/request"
+          hx-post="/title/{{ kind }}/{{ tmdb_id }}/request" hx-target="#request" hx-swap="outerHTML" hx-disabled-elt="find button">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <button type="submit" class="btn btn-primary btn-small">{{ a|t }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if let Some((key, is_error)) = notice %}
+  <p class="alert {% if is_error %}alert-error{% else %}alert-success{% endif %}" role="{% if is_error %}alert{% else %}status{% endif %}">{{ key|t }}</p>
+  {% endif %}
+</section>

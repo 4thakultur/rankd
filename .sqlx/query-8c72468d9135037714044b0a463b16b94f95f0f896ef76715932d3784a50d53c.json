@@ -1,0 +1,57 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT m.media_type, m.tmdb_id, um.rating, (um.watched = 1 OR um.rating IS NOT NULL) AS \"seen!: bool\"\n           FROM user_media um JOIN media m ON m.id = um.media_id\n           WHERE um.user_id = ? AND (um.watched = 1 OR um.rating IS NOT NULL)",
+  "describe": {
+    "columns": [
+      {
+        "name": "media_type",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "media_type"
+          }
+        }
+      },
+      {
+        "name": "tmdb_id",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "media",
+            "name": "tmdb_id"
+          }
+        }
+      },
+      {
+        "name": "rating",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "user_media",
+            "name": "rating"
+          }
+        }
+      },
+      {
+        "name": "seen!: bool",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "8c72468d9135037714044b0a463b16b94f95f0f896ef76715932d3784a50d53c"
+}

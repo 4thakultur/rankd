@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE invitations SET used_at = NULL WHERE id = ? AND used_by IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "775ce1eecef21083af28fd3f29f8f57890b166b2d3edef2460772e8508a99a8c"
+}

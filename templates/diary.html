@@ -1,0 +1,38 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ "profile.diary"|t }} · {{ p.display_name }} · Rankd{% endblock %}
+{% block content %}
+{% include "partials/profile_header.html" %}
+{% include "partials/profile_tabs.html" %}
+<nav class="segmented-nav small profile-filter" aria-label="{{ "search.filter"|t }}">
+  <a href="/u/{{ p.username }}/diary" {% if kind.is_empty() %}aria-current="page"{% endif %}>{{ "common.all"|t }}</a>
+  <a href="/u/{{ p.username }}/diary?kind=movie" {% if kind == "movie" %}aria-current="page"{% endif %}>{{ "common.movies"|t }}</a>
+  <a href="/u/{{ p.username }}/diary?kind=tv" {% if kind == "tv" %}aria-current="page"{% endif %}>{{ "common.shows"|t }}</a>
+</nav>
+{% if entries.is_empty() %}
+<p class="empty muted">{{ "profile.diary_empty"|t }}</p>
+{% else %}
+<ul class="list-group card diary-list" role="list">
+  {% for e in entries %}
+  <li class="diary-row">
+    <a class="poster poster-xs" href="/title/{{ e.media_type }}/{{ e.tmdb_id }}">
+      {% if let Some(pp) = e.poster_path %}<img class="poster-img" src="{{ pp|img("w92") }}" alt="" loading="lazy">{% endif %}
+    </a>
+    <div class="diary-main">
+      <a href="/title/{{ e.media_type }}/{{ e.tmdb_id }}" class="strong">{{ e.title }}</a>
+      {% if let Some(y) = e.year %}<span class="muted small">{{ y }}</span>{% endif %}
+      <p class="small"><span class="muted">{{ e.date_label() }}</span>
+        {% if e.rewatch %} · {% include "icons/repeat.html" %}{% endif %}
+        <span class="stars-static">{{ e.stars() }}</span>{% if e.liked %} <span class="liked">{% include "icons/heart.html" %}</span>{% endif %}
+        {% if e.review.is_some() %} · <span class="muted">{{ "diary.has_review"|t }}</span>{% endif %}
+      </p>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+<div class="pager">
+  {% if page > 0 %}<a class="btn btn-secondary btn-small" href="/u/{{ p.username }}/diary?kind={{ kind }}&page={{ page - 1 }}">{{ "common.previous"|t }}</a>{% endif %}
+  {% if has_more %}<a class="btn btn-secondary btn-small" href="/u/{{ p.username }}/diary?kind={{ kind }}&page={{ page + 1 }}">{{ "common.next"|t }}</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

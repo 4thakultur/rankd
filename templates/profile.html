@@ -1,0 +1,51 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ p.display_name }} · Rankd{% endblock %}
+{% block content %}
+{% include "partials/profile_header.html" %}
+
+{% if !collections.is_empty() || p.is_me %}
+{# Collections (public, curated lists) as story-highlight bubbles. Watchlists are private
+   and live only in the "À voir" tab. #}
+<ul class="highlights" role="list" aria-label="{{ "nav.lists"|t }}">
+  {% if p.is_me %}
+  <li><a class="highlight" href="/lists/new"
+         hx-get="/lists/new" hx-target="#sheet-body" hx-swap="innerHTML" hx-push-url="false">
+    <span class="highlight-ring highlight-new">{% include "icons/plus.html" %}</span>
+    <span class="highlight-name">{{ "profile.new_list"|t }}</span>
+  </a></li>
+  {% endif %}
+  {% for c in collections %}
+  <li><a class="highlight" href="/lists/{{ c.id }}">
+    <span class="highlight-ring">{% if let Some(img) = c.cover %}<img src="{{ img|img("w185") }}" alt="" loading="lazy">{% else %}{% include "icons/list.html" %}{% endif %}</span>
+    <span class="highlight-name">{{ c.name }}</span>
+  </a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% include "partials/profile_tabs.html" %}
+
+{% if recent.is_empty() %}
+<div class="profile-empty">
+  <span class="profile-empty-icon">{% include "icons/film.html" %}</span>
+  <p class="strong">{{ "profile.empty_title"|t }}</p>
+  {% if p.is_me %}
+  <p class="muted small">{{ "profile.empty_me"|t }}</p>
+  <a class="btn btn-primary btn-small" href="/search">{{ "profile.empty_cta"|t }}</a>
+  {% endif %}
+</div>
+{% else %}
+<ul class="profile-grid" role="list">
+  {% for e in recent %}
+  <li><a href="/title/{{ e.media_type }}/{{ e.tmdb_id }}" aria-label="{{ e.title }}">
+    {% if let Some(pp) = e.poster_path %}<img class="poster-img" src="{{ pp|img("w185") }}" alt="" loading="lazy">{% else %}<span class="poster-empty">{{ e.title }}</span>{% endif %}
+    {% if e.rating.is_some() || e.liked %}<span class="grid-badge">{% if e.rating.is_some() %}<span class="stars-static">{{ e.stars() }}</span>{% endif %}{% if e.liked %}<span class="liked">{% include "icons/heart.html" %}</span>{% endif %}</span>{% endif %}
+  </a></li>
+  {% endfor %}
+</ul>
+{% if has_more %}
+<p class="center"><a class="btn btn-secondary btn-small grid-more" href="/u/{{ p.username }}/diary">{{ "profile.see_diary"|t }}</a></p>
+{% endif %}
+{% endif %}
+{% endblock %}

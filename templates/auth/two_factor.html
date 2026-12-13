@@ -1,0 +1,36 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ "auth.two_factor"|t }} · Rankd{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="brand-mark" aria-hidden="true">{% include "icons/shield.html" %}</div>
+  <h1 class="large-title">{{ "auth.two_factor"|t }}</h1>
+  {% if recovery %}
+  <p class="muted">{{ "auth.recovery_intro"|t }}</p>
+  {% else %}
+  <p class="muted">{{ "auth.two_factor_intro"|t }}</p>
+  {% endif %}
+  {% if let Some(e) = error %}<p class="alert alert-error" role="alert">{{ e|t }}</p>{% endif %}
+  <form method="post" action="/login/2fa" class="card form-stack">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    {% if recovery %}
+    <input type="hidden" name="recovery" value="1">
+    <label>{{ "auth.recovery_code"|t }}
+      <input name="code" autocomplete="off" autocapitalize="none" spellcheck="false" required class="code-input" placeholder="xxxxx-xxxxx">
+    </label>
+    {% else %}
+    <label>{{ "auth.code"|t }}
+      <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required class="code-input" autofocus>
+    </label>
+    {% endif %}
+    <button class="btn btn-primary btn-block" type="submit">{{ "auth.verify"|t }}</button>
+  </form>
+  <p class="center">
+    {% if recovery %}
+    <a href="/login/2fa">{{ "auth.use_app"|t }}</a>
+    {% else %}
+    <a href="/login/2fa?recovery=1">{{ "auth.use_recovery"|t }}</a>
+    {% endif %}
+  </p>
+</section>
+{% endblock %}

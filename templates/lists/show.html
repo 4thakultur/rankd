@@ -1,0 +1,94 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% import "watchlists/art.html" as wl %}
+{% block title %}{{ list.name }} · Rankd{% endblock %}
+{% block content %}
+<a class="back-link" href="/lists">‹ {{ "nav.lists"|t }}</a>
+
+<header class="wl-hero">
+  {% call wl::art(covers, "lg", "w342", "list") %}{% endcall %}
+  <h1 class="wl-hero-title">{{ list.name }}</h1>
+  <p class="wl-hero-sub">{{ "lists.by"|t }} <a href="/u/{{ list.owner_username }}">{{ list.owner_display_name }}</a> · {{ list.item_count }} {{ "lists.items"|t }}{% if list.ranked %} · {{ "lists.ranked"|t }}{% endif %}{% if list.collaborative %} · {{ "lists.collaborative"|t }}{% endif %}</p>
+  {% if let Some(d) = list.description %}<p class="list-hero-desc">{{ d }}</p>{% endif %}
+  {% if access.edit %}
+  <div class="wl-hero-actions{% if !access.owner %} single{% endif %}">
+    <a class="btn btn-tinted" href="/search">{% include "icons/plus.html" %} {{ "watchlists.add_titles"|t }}</a>
+    {% if access.owner %}
+    <a class="btn btn-tinted" href="/lists/{{ list.id }}/edit"
+       hx-get="/lists/{{ list.id }}/edit" hx-target="#sheet-body" hx-swap="innerHTML" hx-push-url="false">
+      {% include "icons/pencil.html" %} {{ "watchlists.edit_short"|t }}</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</header>
+
+{% if items.is_empty() %}
+<p class="empty muted small">{{ "lists.no_items"|t }} {% if access.edit %}{{ "lists.add_hint"|t }}{% endif %}</p>
+{% else %}
+<ol class="list-items" role="list">
+  {% for it in items %}
+  <li class="list-item">
+    {% if list.ranked %}<span class="rank">{{ loop.index }}</span>{% endif %}
+    <a class="poster poster-sm" href="/title/{{ it.media_type }}/{{ it.tmdb_id }}">
+      {% if let Some(pp) = it.poster_path %}<img class="poster-img" src="{{ pp|img("w154") }}" alt="" loading="lazy">{% else %}<div class="poster-empty">{{ it.title }}</div>{% endif %}
+    </a>
+    <div class="list-item-main">
+      <a href="/title/{{ it.media_type }}/{{ it.tmdb_id }}" class="strong">{{ it.title }}</a>
+      {% if let Some(y) = it.year %}<span class="muted small">{{ y }}</span>{% endif %}
+      {% if let Some(n) = it.note %}<p class="small note">{{ n }}</p>{% endif %}
+      {% if list.collaborative %}{% if let Some(by) = it.added_by %}<p class="muted tiny">{{ "lists.added_by"|t }} {{ by }}</p>{% endif %}{% endif %}
+      {% if access.edit %}
+      <details class="disclosure small">
+        <summary>{{ "lists.edit_item"|t }}</summary>
+        <form method="post" action="/lists/{{ list.id }}/items/{{ it.id }}/note" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+          <label>{{ "lists.note"|t }}<textarea name="note" rows="2" maxlength="1000">{{ it.note.as_deref().unwrap_or("") }}</textarea></label>
+          <button class="btn btn-secondary btn-small" type="submit">{{ "common.save"|t }}</button>
+        </form>
+        <div class="row-buttons">
+          {% if list.ranked %}
+          <form method="post" action="/lists/{{ list.id }}/items/{{ it.id }}/move"><input type="hidden" name="csrf_token" value="{{ ctx.csrf }}"><input type="hidden" name="dir" value="up"><button class="btn-icon" type="submit" aria-label="{{ "lists.move_up"|t }}">{% include "icons/chevron-up.html" %}</button></form>
+          <form method="post" action="/lists/{{ list.id }}/items/{{ it.id }}/move"><input type="hidden" name="csrf_token" value="{{ ctx.csrf }}"><input type="hidden" name="dir" value="down"><button class="btn-icon" type="submit" aria-label="{{ "lists.move_down"|t }}">{% include "icons/chevron-down.html" %}</button></form>
+          {% endif %}
+          <form method="post" action="/lists/{{ list.id }}/items/{{ it.id }}/delete"><input type="hidden" name="csrf_token" value="{{ ctx.csrf }}"><button class="btn-link danger small" type="submit">{{ "lists.remove"|t }}</button></form>
+        </div>
+      </details>
+      {% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
+
+{% if list.collaborative %}
+<section class="section">
+  <h2 class="section-title">{{ "lists.editors"|t }}</h2>
+  <ul class="list-group card" role="list">
+    <li class="list-row"><span>{{ list.owner_display_name }} <span class="pill">{{ "lists.owner"|t }}</span></span></li>
+    {% for e in editors %}
+    <li class="list-row member-row"><span>{{ e.display_name }} <span class="muted small">@{{ e.username }}</span></span>
+      {% if access.owner %}
+      <form method="post" action="/lists/{{ list.id }}/editors/{{ e.id }}/delete"><input type="hidden" name="csrf_token" value="{{ ctx.csrf }}"><button class="btn-link danger small" type="submit">{{ "lists.remove"|t }}</button></form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% if access.owner %}
+  <form method="post" action="/lists/{{ list.id }}/editors" class="inline-add">
+    <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+    <input name="username" placeholder="{{ "auth.username"|t }}" autocapitalize="none" required aria-label="{{ "auth.username"|t }}">
+    <button class="btn btn-secondary btn-small" type="submit">{{ "lists.add_editor"|t }}</button>
+  </form>
+  {% endif %}
+  {% if !history.is_empty() %}
+  <details class="disclosure card">
+    <summary>{{ "lists.history"|t }}</summary>
+    <ul class="history" role="list">
+      {% for h in history %}<li class="small"><span class="strong">{{ h.who.as_deref().unwrap_or("?") }}</span> {{ h.action_key()|t }} <em>{{ h.title.as_deref().unwrap_or("") }}</em> <span class="muted tiny">{{ h.ago() }}</span></li>{% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</section>
+{% endif %}
+
+{% endblock %}

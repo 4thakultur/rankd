@@ -1,0 +1,25 @@
+{# SPDX-License-Identifier: AGPL-3.0-only #}
+{% extends "base.html" %}
+{% block title %}{{ "home.members"|t }} · Rankd{% endblock %}
+{% block content %}
+<header class="page-header"><h1 class="large-title">{{ "home.members"|t }}</h1></header>
+{% if members.is_empty() %}
+<p class="empty muted">{{ "members.empty"|t }}</p>
+{% else %}
+<ul class="list-group card" role="list">
+  {% for m in members %}
+  <li class="list-row member-row">
+    <a href="/u/{{ m.username }}" class="member-link"><span class="avatar">{% if let Some(v) = m.avatar_version %}<img src="/u/{{ m.username }}/avatar?v={{ v }}" alt="" loading="lazy">{% else %}{{ m.initial() }}{% endif %}</span><span><span class="strong">{{ m.display_name }}</span><br><span class="muted small">@{{ m.username }}</span></span></a>
+    <form method="post" action="/u/{{ m.username }}/follow">
+      <input type="hidden" name="csrf_token" value="{{ ctx.csrf }}">
+      {% if m.following %}
+      <input type="hidden" name="on" value="0"><button class="btn btn-secondary btn-small" type="submit">{{ "profile.unfollow"|t }}</button>
+      {% else %}
+      <input type="hidden" name="on" value="1"><button class="btn btn-primary btn-small" type="submit">{{ "profile.follow"|t }}</button>
+      {% endif %}
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
