@@ -132,6 +132,7 @@
   };
   // A full page load (first visit, non-boosted navigation) has no id yet.
   var shownId;
+  var wasKnownEntry = !!entry();
   (function () {
     var cur = entry();
     if (!cur) {
@@ -143,29 +144,130 @@
     shownId = cur.id;
   })();
 
+  // Serialize the page as it looks right now: typed input values and checkboxes are
+  // properties, not attributes, so copy them over or innerHTML would lose them.
+  function serializeMain(main) {
+    var clone = main.cloneNode(true);
+    var src = main.querySelectorAll("input, textarea, select");
+    var dst = clone.querySelectorAll("input, textarea, select");
+    for (var i = 0; i < src.length && i < dst.length; i++) {
+      var a = src[i], b = dst[i];
+      if (a.type === "checkbox" || a.type === "radio") {
+        if (a.checked) b.setAttribute("checked", ""); else b.removeAttribute("checked");
+      } else if (a.tagName === "TEXTAREA") {
+        b.textContent = a.value;
+      } else if (a.tagName === "SELECT") {
+        for (var j = 0; j < a.options.length; j++) {
+          if (a.options[j].selected) b.options[j].setAttribute("selected", ""); else b.options[j].removeAttribute("selected");
+        }
+      } else if (a.type !== "password" && a.type !== "file" && a.type !== "hidden") {
+        b.setAttribute("value", a.value);
+      }
+    }
+    clone.querySelectorAll(".htmx-request, .htmx-settling, .htmx-swapping, .htmx-added").forEach(function (el) {
+      el.classList.remove("htmx-request", "htmx-settling", "htmx-swapping", "htmx-added");
+    });
+    return clone.innerHTML;
+  }
   function saveSnapshot() {
     var main = document.getElementById("main");
     if (!main || !shownId) return;
-    store("rankd-snap:" + shownId, { html: main.innerHTML, y: window.scrollY });
+    var nav = document.querySelector(".tabbar");
+    store("rankd-snap:" + shownId, {
+      html: serializeMain(main),
+      y: window.scrollY,
+      title: document.title,
+      tabs: nav ? nav.innerHTML : null,
+      t: Date.now()
+    });
     var order = (load("rankd-snaps") || []).filter(function (id) { return id !== shownId; });
     order.push(shownId);
     while (order.length > SNAP_MAX) store("rankd-snap:" + order.shift(), null);
     store("rankd-snaps", order);
   }
-  // Fired by htmx right before leaving a page (boosted link, pushed search, popstate).
+  // Fired by htmx right before leaving a page (boosted link, pushed search).
   document.addEventListener("htmx:beforeHistorySave", saveSnapshot);
   window.addEventListener("pagehide", function () {
     saveSnapshot();
     store("rankd-last-shown", shownId);
   });
-  // Back/forward reloads the page (no htmx cache): land where the snapshot was.
-  (function () {
-    var pending = load("rankd-restore");
-    if (pending && pending === shownId) {
-      var snap = load("rankd-snap:" + shownId);
-      if (snap) window.scrollTo(0, snap.y);
+
+  // Like a UINavigationController: the page you go back to is the one you left, at the
+  // same scroll position, shown instantly (no network round trip). Only pages you
+  // navigate *to* start at the top. If something was changed since we left that page
+  // (rated, logged, added to a watchlist…), its content is refreshed quietly in place.
+  if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+  function markDirty() { store("rankd-mut", Date.now()); }
+  document.addEventListener("htmx:afterRequest", function (e) {
+    var verb = e.detail.requestConfig && e.detail.requestConfig.verb;
+    if (e.detail.successful && verb && verb !== "get") markDirty();
+  });
+  document.addEventListener("submit", function (e) {
+    var f = e.target;
+    if (f && f.method && f.method.toLowerCase() === "post") markDirty();
+  }, true);
+
+  function refreshInPlace(id) {
+    var url = window.location.href;
+    fetch(url, { credentials: "same-origin", headers: { Accept: "text/html" } }).then(function (r) {
+      if (!r.ok || r.redirected) return null;
+      return r.text();
+    }).then(function (text) {
+      if (!text || shownId !== id || window.location.href !== url) return;
+      var doc = new DOMParser().parseFromString(text, "text/html");
+      var fresh = doc.getElementById("main");
+      var main = document.getElementById("main");
+      if (!fresh || !main) return;
+      var y = window.scrollY;
+      main.innerHTML = fresh.innerHTML;
+      window.scrollTo(0, y);
+      if (window.htmx) window.htmx.process(main);
+      markComplete(main);
+    }).catch(function () { /* offline: keep the snapshot */ });
+  }
+
+  function restoreSnapshot(id, snap) {
+    var main = document.getElementById("main");
+    if (!main) return false;
+    closeSheet();
+    main.innerHTML = snap.html;
+    if (snap.title) document.title = snap.title;
+    var nav = document.querySelector(".tabbar");
+    if (nav && snap.tabs) nav.innerHTML = snap.tabs;
+    shownId = id;
+    try { sessionStorage.setItem("htmx-current-path-for-history", window.location.pathname + window.location.search); } catch (_) { /* ignore */ }
+    cleanup();
+    window.scrollTo(0, snap.y);
+    if (window.htmx) {
+      window.htmx.process(main);
+      if (nav) window.htmx.process(nav);
     }
-    store("rankd-restore", null);
+    markComplete(main);
+    if ((load("rankd-mut") || 0) > (snap.t || 0)) refreshInPlace(id);
+    return true;
+  }
+
+  // Registered before htmx's own onpopstate (htmx sets it on DOMContentLoaded, after this
+  // deferred script ran), so we can take over when we hold a snapshot of the target page.
+  // Without one (evicted, other tab…), htmx reloads the page as before.
+  window.addEventListener("popstate", function (e) {
+    var cur = entry();
+    if (!cur || cur.id === shownId) return;
+    var snap = load("rankd-snap:" + cur.id);
+    if (!snap || typeof snap.html !== "string") return;
+    saveSnapshot();
+    if (restoreSnapshot(cur.id, snap)) e.stopImmediatePropagation();
+  });
+
+  // Full page load of an entry we already know (reload, fallback without snapshot):
+  // land where we were once the page has its content.
+  (function () {
+    if (!wasKnownEntry) return;
+    var snap = load("rankd-snap:" + shownId);
+    if (!snap || !snap.y) return;
+    var go = function () { if (window.scrollY === 0) window.scrollTo(0, snap.y); };
+    document.addEventListener("DOMContentLoaded", go, { once: true });
+    window.addEventListener("load", go, { once: true });
   })();
 
   var EDGE = 24;           // px from the screen edge where a gesture may start
@@ -233,12 +335,12 @@
     var w = window.innerWidth;
     var navigate = function () {
       if (!complete) { cleanup(); return; }
-      store("rankd-restore", g.target);
-      // The page stays in its final position until the reload paints the real one. If
-      // the history move doesn't happen (no such entry after all), put the page back.
-      var moved = false;
+      // The page stays in its final position until the target page is shown (restored
+      // from its snapshot, or reloaded). If the history move doesn't happen, put it back.
+      var from = shownId;
+      var moved = false; // htmx is reloading the page (no snapshot to restore)
       window.addEventListener("popstate", function () { moved = true; }, { once: true });
-      window.setTimeout(function () { if (!moved) { store("rankd-restore", null); cleanup(); } }, 700);
+      window.setTimeout(function () { if (!moved && shownId === from) cleanup(); }, 700);
       if (g.dir === "back") window.history.back(); else window.history.forward();
     };
     if (reduceMotion && reduceMotion.matches) { navigate(); return; }
@@ -317,7 +419,7 @@
       closeSheet();
       // A new page starts at the top, like a real page load. (htmx's own scrollIntoViewOnBoost
       // is off, so without this the old scroll position carried over and a shorter page
-      // opened at its bottom.) Back/forward reloads and restores its own position instead.
+      // opened at its bottom.) Back/forward restores the page's own position instead.
       window.scrollTo(0, 0);
     }
     markComplete(target);
